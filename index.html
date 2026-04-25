@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ex Libris — Score Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1208;
+    --parchment: #f5edd8;
+    --parchment-dark: #e8d9b8;
+    --gold: #c9982a;
+    --gold-light: #f0c84e;
+    --crimson: #8b1a1a;
+    --shadow: rgba(26,18,8,0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Crimson Text', serif;
+    background: var(--ink);
+    color: var(--parchment);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* ── Header ── */
+  header { text-align: center; padding: 3rem 0 2rem; }
+  header::after { content: '— ✦ —'; display: block; color: var(--gold); font-size: 1.2rem; letter-spacing: 0.5em; margin-top: 1rem; opacity: 0.8; }
+  .title-eyebrow { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); opacity: 0.85; margin-bottom: 0.75rem; }
+  h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 6vw, 4.5rem); font-weight: 900; font-style: italic; line-height: 1.05; background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 50%, #a07020 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: -0.01em; }
+  .subtitle { font-family: 'Crimson Text', serif; font-style: italic; font-size: 1.15rem; color: var(--parchment); opacity: 0.6; margin-top: 0.5rem; }
+
+  /* ── Rules bar ── */
+  .rules-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+  .rule-pill { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.08em; padding: 0.28rem 0.75rem; border-radius: 20px; background: rgba(245,237,216,0.07); border: 1px solid rgba(245,237,216,0.12); white-space: nowrap; }
+  .rule-pill.green { border-color: rgba(100,200,100,0.3); color: #90e090; background: rgba(100,200,100,0.07); }
+  .rule-pill.red   { border-color: rgba(220,100,100,0.3); color: #e09090; background: rgba(220,100,100,0.07); }
+  .rule-pill.blue  { border-color: rgba(100,150,220,0.3); color: #90b0e8; background: rgba(100,150,220,0.07); }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 0; margin: 2rem 0 0; border-bottom: 2px solid rgba(201,152,42,0.3); }
+  .tab-btn { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.03em; padding: 0.7rem 1.6rem; background: none; border: none; color: var(--parchment); opacity: 0.45; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; }
+  .tab-btn:hover { opacity: 0.75; }
+  .tab-btn.active { opacity: 1; color: var(--gold); border-bottom-color: var(--gold); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── Setup grid ── */
+  .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+  @media (max-width: 640px) { .setup-grid { grid-template-columns: 1fr; } }
+  .setup-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+  @media (max-width: 860px) { .setup-grid-3 { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 540px) { .setup-grid-3 { grid-template-columns: 1fr; } }
+
+  /* ── Card ── */
+  .card { background: rgba(245,237,216,0.055); border: 1px solid rgba(201,152,42,0.2); border-radius: 6px; padding: 1.6rem; backdrop-filter: blur(4px); }
+  .card h2 { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--gold); margin-bottom: 1.1rem; letter-spacing: 0.02em; }
+
+  /* ── Form ── */
+  label { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--parchment); opacity: 0.65; display: block; margin-bottom: 0.35rem; margin-top: 0.9rem; }
+  label:first-of-type { margin-top: 0; }
+  input[type="text"], input[type="number"], select { width: 100%; padding: 0.55rem 0.85rem; background: rgba(245,237,216,0.08); border: 1px solid rgba(201,152,42,0.25); border-radius: 4px; color: var(--parchment); font-family: 'Crimson Text', serif; font-size: 1rem; outline: none; transition: border-color 0.2s; }
+  input:focus, select:focus { border-color: var(--gold); background: rgba(245,237,216,0.12); }
+  select option { background: #2a1f0e; color: var(--parchment); }
+
+  /* ── Points config ── */
+  .points-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+  @media (max-width: 500px) { .points-grid { grid-template-columns: 1fr; } }
+  .points-item { }
+  .points-item label { margin-top: 0; }
+  .points-preview { margin-top: 1.2rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .pts-tag { font-family: 'DM Mono', monospace; font-size: 0.72rem; padding: 0.25rem 0.7rem; border-radius: 20px; }
+  .pts-tag.pos { background: rgba(100,200,100,0.1); border: 1px solid rgba(100,200,100,0.3); color: #90e090; }
+  .pts-tag.neg { background: rgba(220,100,100,0.1); border: 1px solid rgba(220,100,100,0.3); color: #e09090; }
+
+  /* ── School list ── */
+  .school-list { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.5rem; }
+  .school-row { display: flex; gap: 0.5rem; align-items: center; }
+  .school-row input { flex: 1; }
+  .school-num { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--gold); opacity: 0.7; min-width: 1.4rem; text-align: right; }
+
+  /* ── Buttons ── */
+  .btn { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.04em; padding: 0.65rem 1.5rem; border-radius: 4px; border: none; cursor: pointer; transition: all 0.18s; }
+  .btn-gold { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: var(--ink); }
+  .btn-gold:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(201,152,42,0.3); }
+  .btn-sm { font-size: 0.75rem; padding: 0.35rem 0.8rem; }
+  .btn-ghost { background: transparent; border: 1px solid rgba(201,152,42,0.3); color: var(--parchment); opacity: 0.7; }
+  .btn-ghost:hover { opacity: 1; border-color: var(--gold); }
+  .btn-danger { background: rgba(139,26,26,0.25); border: 1px solid rgba(139,26,26,0.4); color: #e08080; }
+  .btn-danger:hover { background: rgba(139,26,26,0.45); }
+  .action-row { display: flex; gap: 0.75rem; margin-top: 1.4rem; flex-wrap: wrap; align-items: center; }
+
+  /* ── Round entry ── */
+  .round-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin: 2rem 0 1.5rem; }
+  .round-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-style: italic; color: var(--gold); }
+  .round-badge { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; background: rgba(201,152,42,0.15); border: 1px solid rgba(201,152,42,0.3); color: var(--gold); padding: 0.3rem 0.8rem; border-radius: 20px; }
+  .entry-table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.98rem; }
+  thead tr { border-bottom: 2px solid rgba(201,152,42,0.3); }
+  th { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); opacity: 0.75; padding: 0.6rem 0.75rem; text-align: left; white-space: nowrap; }
+  td { padding: 0.55rem 0.75rem; border-bottom: 1px solid rgba(245,237,216,0.07); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(245,237,216,0.04); }
+  .school-name-cell { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1rem; }
+  .pts-pos { color: #7dc97d; }
+  .pts-neg { color: #e07070; }
+  .pts-zero { color: var(--parchment); opacity: 0.35; }
+
+  .guess-select { width: auto; min-width: 80px; text-align: center; padding: 0.35rem 0.4rem; }
+
+  .fooled-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; padding: 0.25rem 0.6rem; border-radius: 20px; font-family: 'DM Mono', monospace; font-size: 0.85rem; font-weight: 500; transition: all 0.2s; }
+  .fooled-none { background: rgba(245,237,216,0.05); border: 1px solid rgba(245,237,216,0.1); color: var(--parchment); opacity: 0.3; }
+  .fooled-some { background: rgba(201,152,42,0.18); border: 1px solid rgba(201,152,42,0.5); color: var(--gold-light); box-shadow: 0 0 8px rgba(201,152,42,0.2); }
+
+  .round-pts-preview { font-family: 'DM Mono', monospace; font-size: 1rem; font-weight: 500; min-width: 2.5rem; text-align: right; }
+
+  /* ── Scoreboard ── */
+  .scoreboard-wrap { margin-top: 2rem; }
+  .rank-row { display: flex; align-items: center; gap: 1.2rem; padding: 1rem 1.4rem; border-radius: 6px; margin-bottom: 0.6rem; background: rgba(245,237,216,0.045); border: 1px solid rgba(201,152,42,0.12); transition: transform 0.15s; }
+  .rank-row:hover { transform: translateX(4px); }
+  .rank-row.rank-1 { background: rgba(201,152,42,0.13); border-color: rgba(201,152,42,0.45); }
+  .rank-row.rank-2 { background: rgba(180,180,190,0.09); border-color: rgba(180,180,190,0.28); }
+  .rank-row.rank-3 { background: rgba(176,120,70,0.09); border-color: rgba(176,120,70,0.28); }
+  .rank-num { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 900; font-style: italic; min-width: 2.2rem; text-align: center; }
+  .rank-1 .rank-num { color: var(--gold-light); }
+  .rank-2 .rank-num { color: #c8c8d4; }
+  .rank-3 .rank-num { color: #c07840; }
+  .rank-num-other { color: var(--parchment); opacity: 0.35; font-size: 1.2rem; }
+  .rank-school { flex: 1; }
+  .rank-school-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; }
+  .rank-school-meta { font-family: 'Crimson Text', serif; font-style: italic; font-size: 0.88rem; opacity: 0.5; margin-top: 0.1rem; }
+  .rank-score { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; text-align: right; }
+  .rank-1 .rank-score { color: var(--gold-light); }
+  .score-label { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.45; text-align: right; }
+
+  .round-history { margin-top: 2.5rem; }
+  .round-history h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--gold); margin-bottom: 1rem; opacity: 0.85; }
+  .history-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.8rem; }
+  .history-card { background: rgba(245,237,216,0.04); border: 1px solid rgba(201,152,42,0.15); border-radius: 5px; padding: 0.9rem 1rem; }
+  .history-card-title { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); opacity: 0.65; margin-bottom: 0.5rem; }
+  .history-item { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 0.15rem 0; }
+  .history-item span:last-child { font-family: 'DM Mono', monospace; }
+
+  /* ── Misc ── */
+  .divider { height: 1px; background: rgba(201,152,42,0.15); margin: 1.5rem 0; }
+  .classroom-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+  .cls-btn { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.4rem 1rem; border-radius: 4px; border: 1px solid rgba(201,152,42,0.25); background: transparent; color: var(--parchment); opacity: 0.5; cursor: pointer; transition: all 0.15s; }
+  .cls-btn:hover { opacity: 0.8; }
+  .cls-btn.active { opacity: 1; border-color: var(--gold); color: var(--gold); background: rgba(201,152,42,0.1); }
+  .info-banner { background: rgba(74,44,110,0.2); border: 1px solid rgba(74,44,110,0.5); border-radius: 5px; padding: 0.75rem 1rem; font-style: italic; font-size: 0.92rem; opacity: 0.85; margin-bottom: 1rem; }
+  .empty-state { text-align: center; padding: 4rem 2rem; opacity: 0.4; font-style: italic; font-size: 1.1rem; }
+  .toast { position: fixed; bottom: 2rem; right: 2rem; background: rgba(30,20,10,0.95); border: 1px solid var(--gold); color: var(--parchment); padding: 0.75rem 1.4rem; border-radius: 6px; font-family: 'Crimson Text', serif; font-size: 1rem; box-shadow: 0 8px 32px rgba(0,0,0,0.4); transform: translateY(8px); opacity: 0; transition: all 0.3s; z-index: 999; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="title-eyebrow">Inter-School Literary Event</div>
+    <h1>Ex Libris</h1>
+    <div class="subtitle">Score Tabulation System</div>
+  </header>
+
+  <div class="rules-bar" id="rulesBar">
+    <!-- populated by renderRulesBar() -->
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('setup', this)">⚙ Setup</button>
+    <button class="tab-btn" onclick="switchTab('round', this)">✍ Round Entry</button>
+    <button class="tab-btn" onclick="switchTab('scores', this)">🏆 Scoreboard</button>
+  </div>
+
+  <!-- SETUP TAB -->
+  <div class="tab-panel active" id="tab-setup">
+    <div class="setup-grid">
+
+      <!-- Event config -->
+      <div class="card">
+        <h2>Event Configuration</h2>
+        <label>Event Name</label>
+        <input type="text" id="eventName" value="Ex Libris" placeholder="Event name">
+        <label>Total Rounds</label>
+        <input type="number" id="totalRounds" value="4" min="1" max="8">
+        <label>Schools per Classroom</label>
+        <input type="number" id="schoolsPerClass" value="6" min="2" max="12">
+        <label>Participants per School</label>
+        <input type="number" id="participantsPerSchool" value="2" min="1" max="4">
+        <div class="action-row">
+          <button class="btn btn-gold" onclick="applyConfig()">Apply Configuration</button>
+        </div>
+      </div>
+
+      <!-- Schools -->
+      <div class="card">
+        <h2>Schools <span id="school-count-label" style="font-size:0.8rem;opacity:0.5;font-weight:400;">(0 / 12)</span></h2>
+        <div class="school-list" id="schoolList"></div>
+        <div class="action-row">
+          <button class="btn btn-ghost btn-sm" onclick="addSchool()">+ Add School</button>
+          <button class="btn btn-ghost btn-sm" onclick="clearSchools()">Clear All</button>
+        </div>
+        <div class="divider"></div>
+        <div class="action-row">
+          <button class="btn btn-gold" onclick="initGame()">▶ Start Event</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Points configuration — full-width card below -->
+    <div class="card" style="margin-top:1.5rem;">
+      <h2>Points Configuration</h2>
+      <div class="points-grid">
+        <div class="points-item">
+          <label>✓ Correct Guess (pts)</label>
+          <input type="number" id="ptCorrect" value="20" min="0" max="999" oninput="updatePointsPreview()">
+        </div>
+        <div class="points-item">
+          <label>🎭 Per Person Fooled (pts)</label>
+          <input type="number" id="ptFooled" value="5" min="0" max="999" oninput="updatePointsPreview()">
+        </div>
+        <div class="points-item">
+          <label>✗ Wrong Guess (pts, enter negative)</label>
+          <input type="number" id="ptWrong" value="-5" min="-999" max="0" oninput="updatePointsPreview()">
+        </div>
+      </div>
+      <div class="points-preview" id="pointsPreview"></div>
+      <p style="font-family:'Crimson Text',serif;font-style:italic;font-size:0.85rem;opacity:0.45;margin-top:1rem;">
+        Changes take effect for any rounds saved after this point. Previously saved rounds are not recalculated.
+      </p>
+    </div>
+
+  </div>
+
+  <!-- ROUND ENTRY TAB -->
+  <div class="tab-panel" id="tab-round">
+    <div id="round-entry-content">
+      <div class="empty-state">Set up schools first, then start the event.</div>
+    </div>
+  </div>
+
+  <!-- SCORES TAB -->
+  <div class="tab-panel" id="tab-scores">
+    <div id="scoreboard-content">
+      <div class="empty-state">No scores yet. Complete at least one round.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────────────────────
+let state = {
+  eventName: 'Ex Libris',
+  totalRounds: 4,
+  schoolsPerClass: 6,
+  participantsPerSchool: 2,
+  // Scoring
+  ptCorrect: 20,   // points for correct guess
+  ptFooled: 5,     // points per person fooled
+  ptWrong: -5,     // points for wrong guess (negative)
+  // Game data
+  schools: [],
+  classrooms: [],
+  scores: {},
+  rounds: [],
+  currentRound: 1,
+  started: false,
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// POINTS HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+function getPoints() {
+  return {
+    correct: state.ptCorrect,
+    fooled:  state.ptFooled,
+    wrong:   state.ptWrong,
+  };
+}
+
+function updatePointsPreview() {
+  const correct = parseInt(document.getElementById('ptCorrect').value) || 0;
+  const fooled  = parseInt(document.getElementById('ptFooled').value)  || 0;
+  const wrong   = parseInt(document.getElementById('ptWrong').value)   || 0;
+  const el = document.getElementById('pointsPreview');
+  el.innerHTML = `
+    <span class="pts-tag pos">+${correct} correct guess</span>
+    <span class="pts-tag pos">+${fooled} per fool</span>
+    <span class="pts-tag neg">${wrong} wrong guess</span>
+  `;
+  renderRulesBar(correct, fooled, wrong);
+}
+
+function applyPoints() {
+  state.ptCorrect = parseInt(document.getElementById('ptCorrect').value) || 20;
+  state.ptFooled  = parseInt(document.getElementById('ptFooled').value)  || 5;
+  state.ptWrong   = parseInt(document.getElementById('ptWrong').value)   || -5;
+}
+
+function renderRulesBar(correct, fooled, wrong) {
+  correct = correct ?? state.ptCorrect;
+  fooled  = fooled  ?? state.ptFooled;
+  wrong   = wrong   ?? state.ptWrong;
+  document.getElementById('rulesBar').innerHTML = `
+    <span class="rule-pill green">+${correct} pts — Identify the real extract</span>
+    <span class="rule-pill green">+${fooled} pts — Fool another participant</span>
+    <span class="rule-pill red">${wrong} pts — Wrong guess</span>
+    <span class="rule-pill blue">4 Rounds · 12 Schools max · 6 per classroom</span>
+  `;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TABS
+// ─────────────────────────────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'scores') renderScoreboard();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SETUP
+// ─────────────────────────────────────────────────────────────────────────────
+function applyConfig() {
+  state.eventName           = document.getElementById('eventName').value.trim() || 'Ex Libris';
+  state.totalRounds         = parseInt(document.getElementById('totalRounds').value) || 4;
+  state.schoolsPerClass     = parseInt(document.getElementById('schoolsPerClass').value) || 6;
+  state.participantsPerSchool = parseInt(document.getElementById('participantsPerSchool').value) || 2;
+  applyPoints();
+  renderSchoolList();
+  renderRulesBar();
+  toast('Configuration applied.');
+}
+
+function renderSchoolList() {
+  const list = document.getElementById('schoolList');
+  while (state.schools.length < 1) addSchoolData();
+  list.innerHTML = state.schools.map((s, i) => `
+    <div class="school-row">
+      <span class="school-num">${i + 1}.</span>
+      <input type="text" value="${s.name}" placeholder="School name"
+             oninput="state.schools[${i}].name = this.value; updateSchoolCount()">
+      <button class="btn btn-danger btn-sm" onclick="removeSchool(${i})" title="Remove">✕</button>
+    </div>
+  `).join('');
+  updateSchoolCount();
+}
+
+function addSchoolData() {
+  if (state.schools.length >= 12) { toast('Maximum 12 schools allowed.'); return; }
+  state.schools.push({ id: 'school_' + Date.now() + '_' + Math.random(), name: '' });
+}
+function addSchool()      { addSchoolData(); renderSchoolList(); }
+function removeSchool(i)  { state.schools.splice(i, 1); renderSchoolList(); }
+function clearSchools()   { state.schools = []; renderSchoolList(); }
+function updateSchoolCount() {
+  document.getElementById('school-count-label').textContent = `(${state.schools.length} / 12)`;
+}
+
+function initDefaultSchools() {
+  state.schools = [];
+  for (let i = 0; i < 6; i++) state.schools.push({ id: 'school_' + i, name: '' });
+  renderSchoolList();
+  updatePointsPreview();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INIT GAME
+// ─────────────────────────────────────────────────────────────────────────────
+function initGame() {
+  applyPoints();
+  const named = state.schools.filter(s => s.name.trim());
+  if (named.length < 2) { toast('Please add at least 2 schools.'); return; }
+  state.schools = named;
+
+  state.classrooms = [];
+  const list = [...state.schools];
+  for (let i = 0; i < list.length; i += state.schoolsPerClass)
+    state.classrooms.push(list.slice(i, i + state.schoolsPerClass).map(s => s.id));
+
+  state.scores = {};
+  state.schools.forEach(s => { state.scores[s.id] = 0; });
+  state.rounds = [];
+  state.currentRound = 1;
+  state.started = true;
+
+  renderRoundEntry();
+  toast('Event started! ' + state.schools.length + ' schools registered.');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROUND ENTRY
+// ─────────────────────────────────────────────────────────────────────────────
+let activeClassroom = 0;
+
+function renderRoundEntry() {
+  if (!state.started) return;
+  const wrap = document.getElementById('round-entry-content');
+
+  let classroomTabs = '';
+  if (state.classrooms.length > 1) {
+    classroomTabs = `<div class="classroom-tabs">${state.classrooms.map((c, i) =>
+      `<button class="cls-btn ${i === activeClassroom ? 'active' : ''}" onclick="setClassroom(${i})">Classroom ${i+1}</button>`
+    ).join('')}</div>`;
+  }
+
+  const classSchools = state.classrooms[activeClassroom]
+    .map(id => state.schools.find(s => s.id === id)).filter(Boolean);
+  const existing = state.rounds.find(r => r.round === state.currentRound && r.classroom === activeClassroom);
+  const totalParticipants = classSchools.length * state.participantsPerSchool;
+  const numParagraphs = totalParticipants + 1;
+
+  const paragraphOptions = Array.from({length: numParagraphs}, (_, i) =>
+    `<option value="${i+1}" ${existing?.realParagraph == i+1 ? 'selected' : ''}>${i+1}</option>`
+  ).join('');
+
+  const pts = getPoints();
+
+  wrap.innerHTML = `
+    <div class="round-header">
+      <div>
+        <div class="round-title">Round ${state.currentRound}</div>
+        <div style="font-family:'Crimson Text',serif;font-style:italic;opacity:0.5;font-size:0.9rem;margin-top:0.2rem;">${state.eventName}</div>
+      </div>
+      <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+        <span class="round-badge">Round ${state.currentRound} of ${state.totalRounds}</span>
+        <span style="font-family:'DM Mono',monospace;font-size:0.68rem;opacity:0.5;padding:0.3rem 0.7rem;border:1px solid rgba(201,152,42,0.2);border-radius:4px;">
+          +${pts.correct} correct · +${pts.fooled}/fool · ${pts.wrong} wrong
+        </span>
+        ${state.currentRound > 1 ? `<button class="btn btn-ghost btn-sm" onclick="prevRound()">← Prev</button>` : ''}
+        ${state.currentRound < state.totalRounds
+          ? `<button class="btn btn-gold btn-sm" onclick="nextRound()">Next Round →</button>`
+          : `<button class="btn btn-gold btn-sm" onclick="finishEvent()">✓ Finish Event</button>`}
+      </div>
+    </div>
+
+    <div class="info-banner">
+      Classroom ${activeClassroom + 1}: ${classSchools.map(s => s.name).join(', ')} &nbsp;·&nbsp;
+      ${totalParticipants} participants writing &nbsp;·&nbsp; ${numParagraphs} paragraphs shown (incl. real extract)
+    </div>
+
+    ${classroomTabs}
+
+    <div class="card" style="margin-bottom:1rem;">
+      <h2>Real Paragraph Number</h2>
+      <label>Which paragraph number is the actual book extract?</label>
+      <select id="realParagraph" style="width:auto;min-width:120px;" onchange="updatePreview()">
+        <option value="">— Select —</option>
+        ${paragraphOptions}
+      </select>
+    </div>
+
+    <div class="entry-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>School</th>
+            <th>Participant</th>
+            <th>Para #</th>
+            <th>Guessed Para #</th>
+            <th title="Auto-calculated from other participants' guesses">Fooled ✦ auto</th>
+            <th style="text-align:right;">Round Pts</th>
+          </tr>
+        </thead>
+        <tbody id="entry-tbody">
+          ${classSchools.map((school) =>
+            Array.from({length: state.participantsPerSchool}, (_, pi) => {
+              const key = `${school.id}_p${pi}`;
+              const ex = existing?.entries?.[key];
+              return `
+              <tr>
+                ${pi === 0 ? `<td class="school-name-cell" rowspan="${state.participantsPerSchool}" style="border-right:1px solid rgba(201,152,42,0.15);">${school.name}</td>` : ''}
+                <td style="font-style:italic;opacity:0.7;font-size:0.9rem;">P${pi+1}</td>
+                <td>
+                  <select class="guess-select" id="para_${key}" onchange="updatePreview()" title="Which paragraph did this participant write?">
+                    <option value="">—</option>
+                    ${Array.from({length: numParagraphs}, (_, i) =>
+                      `<option value="${i+1}" ${ex?.writtenPara == i+1 ? 'selected':''}>${i+1}</option>`
+                    ).join('')}
+                  </select>
+                </td>
+                <td>
+                  <select class="guess-select" id="guess_${key}" onchange="updatePreview()" title="What did this participant guess as the real one?">
+                    <option value="">—</option>
+                    ${Array.from({length: numParagraphs}, (_, i) =>
+                      `<option value="${i+1}" ${ex?.guessedPara == i+1 ? 'selected':''}>${i+1}</option>`
+                    ).join('')}
+                  </select>
+                </td>
+                <td>
+                  <span class="fooled-badge fooled-none" id="fooled_${key}">0</span>
+                </td>
+                <td class="round-pts-preview" id="preview_${key}">—</td>
+              </tr>`;
+            }).join('')
+          ).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="action-row" style="margin-top:1.5rem;">
+      <button class="btn btn-gold" onclick="saveRound()">💾 Save Round ${state.currentRound}</button>
+      <span id="save-status" style="font-style:italic;opacity:0.5;font-size:0.9rem;"></span>
+    </div>
+  `;
+
+  updatePreview();
+}
+
+function setClassroom(i) { activeClassroom = i; renderRoundEntry(); }
+
+function updatePreview() {
+  if (!state.started) return;
+  const classSchools = state.classrooms[activeClassroom]
+    .map(id => state.schools.find(s => s.id === id)).filter(Boolean);
+  const realPara = parseInt(document.getElementById('realParagraph')?.value);
+  const pts = getPoints();
+
+  // Build full key list
+  const allKeys = [];
+  classSchools.forEach(school => {
+    for (let pi = 0; pi < state.participantsPerSchool; pi++)
+      allKeys.push({ key: `${school.id}_p${pi}` });
+  });
+
+  // Collect written & guessed paragraphs
+  const writtenMap = {}, guessedMap = {};
+  allKeys.forEach(({ key }) => {
+    writtenMap[key] = parseInt(document.getElementById(`para_${key}`)?.value);
+    guessedMap[key] = parseInt(document.getElementById(`guess_${key}`)?.value);
+  });
+
+  // Auto-calculate fooled counts
+  const fooledMap = {};
+  allKeys.forEach(({ key: wk }) => {
+    const wp = writtenMap[wk];
+    if (isNaN(wp)) { fooledMap[wk] = 0; return; }
+    let count = 0;
+    allKeys.forEach(({ key: gk }) => {
+      if (gk !== wk && guessedMap[gk] === wp) count++;
+    });
+    fooledMap[wk] = count;
+  });
+
+  // Update badges and previews
+  allKeys.forEach(({ key }) => {
+    const badge   = document.getElementById(`fooled_${key}`);
+    const preview = document.getElementById(`preview_${key}`);
+    const gp      = guessedMap[key];
+    const fooled  = fooledMap[key] || 0;
+
+    if (badge) {
+      badge.textContent = fooled;
+      badge.className   = 'fooled-badge ' + (fooled > 0 ? 'fooled-some' : 'fooled-none');
+    }
+
+    if (!preview) return;
+    let score = 0;
+    if (!isNaN(gp) && !isNaN(realPara)) score += (gp === realPara) ? pts.correct : pts.wrong;
+    score += fooled * pts.fooled;
+
+    if (isNaN(gp) && isNaN(realPara)) {
+      preview.textContent = '—';
+      preview.className   = 'round-pts-preview pts-zero';
+    } else {
+      preview.textContent = (score >= 0 ? '+' : '') + score;
+      preview.className   = 'round-pts-preview ' + (score > 0 ? 'pts-pos' : score < 0 ? 'pts-neg' : 'pts-zero');
+    }
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SAVE ROUND
+// ─────────────────────────────────────────────────────────────────────────────
+function saveRound() {
+  if (!state.started) return;
+  const classSchools = state.classrooms[activeClassroom]
+    .map(id => state.schools.find(s => s.id === id)).filter(Boolean);
+  const realPara = parseInt(document.getElementById('realParagraph')?.value);
+  if (isNaN(realPara)) { toast('Please select the real paragraph number.'); return; }
+
+  const pts = getPoints();
+
+  // Snapshot points used for this round so old rounds aren't affected by future changes
+  const ptsSnapshot = { correct: pts.correct, fooled: pts.fooled, wrong: pts.wrong };
+
+  const allKeys = [];
+  classSchools.forEach(school => {
+    for (let pi = 0; pi < state.participantsPerSchool; pi++)
+      allKeys.push(`${school.id}_p${pi}`);
+  });
+
+  const writtenMap = {}, guessedMap = {};
+  let allFilled = true;
+  allKeys.forEach(key => {
+    writtenMap[key] = parseInt(document.getElementById(`para_${key}`)?.value);
+    guessedMap[key] = parseInt(document.getElementById(`guess_${key}`)?.value);
+    if (isNaN(guessedMap[key])) allFilled = false;
+  });
+  if (!allFilled) { toast('Please fill in all guesses before saving.'); return; }
+
+  // Auto-calculate fooled counts
+  const fooledMap = {};
+  allKeys.forEach(wk => {
+    const wp = writtenMap[wk];
+    if (isNaN(wp)) { fooledMap[wk] = 0; return; }
+    let count = 0;
+    allKeys.forEach(gk => { if (gk !== wk && guessedMap[gk] === wp) count++; });
+    fooledMap[wk] = count;
+  });
+
+  const entries = {};
+  allKeys.forEach(key => {
+    entries[key] = { writtenPara: writtenMap[key], guessedPara: guessedMap[key], fooledCount: fooledMap[key] || 0 };
+  });
+
+  // Calculate points per school using the snapshot
+  const roundPts = {};
+  classSchools.forEach(school => {
+    let total = 0;
+    for (let pi = 0; pi < state.participantsPerSchool; pi++) {
+      const key = `${school.id}_p${pi}`;
+      const { guessedPara, fooledCount } = entries[key];
+      total += (guessedPara === realPara) ? ptsSnapshot.correct : ptsSnapshot.wrong;
+      total += fooledCount * ptsSnapshot.fooled;
+    }
+    roundPts[school.id] = total;
+  });
+
+  state.rounds = state.rounds.filter(r => !(r.round === state.currentRound && r.classroom === activeClassroom));
+  state.rounds.push({ round: state.currentRound, classroom: activeClassroom, realParagraph: realPara, entries, roundPts, pts: ptsSnapshot });
+
+  recalcScores();
+  document.getElementById('save-status').textContent = 'Saved ✓';
+  toast(`Round ${state.currentRound} scores saved!`);
+}
+
+function recalcScores() {
+  state.schools.forEach(s => { state.scores[s.id] = 0; });
+  state.rounds.forEach(r => {
+    Object.entries(r.roundPts).forEach(([id, pts]) => {
+      if (state.scores[id] !== undefined) state.scores[id] += pts;
+    });
+  });
+}
+
+function nextRound() {
+  if (state.currentRound < state.totalRounds) { state.currentRound++; activeClassroom = 0; renderRoundEntry(); }
+}
+function prevRound() {
+  if (state.currentRound > 1) { state.currentRound--; activeClassroom = 0; renderRoundEntry(); }
+}
+function finishEvent() {
+  recalcScores();
+  renderScoreboard();
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-scores').classList.add('active');
+  document.querySelectorAll('.tab-btn')[2].classList.add('active');
+  toast('Event complete! Final scores calculated.');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SCOREBOARD
+// ─────────────────────────────────────────────────────────────────────────────
+function calcFoolPoints() {
+  // Returns { schoolId: totalFoolPts } across all saved rounds
+  const foolPts = {};
+  state.schools.forEach(s => { foolPts[s.id] = 0; });
+
+  state.rounds.forEach(r => {
+    const ptsPerFool = r.pts?.fooled ?? state.ptFooled;
+    // For each participant key in entries, add fooledCount * ptsPerFool to that school
+    Object.entries(r.entries || {}).forEach(([key, entry]) => {
+      // key format: "schoolId_pN" — extract schoolId
+      const schoolId = key.replace(/_p\d+$/, '');
+      if (foolPts[schoolId] !== undefined) {
+        foolPts[schoolId] += (entry.fooledCount || 0) * ptsPerFool;
+      }
+    });
+  });
+  return foolPts;
+}
+
+function renderScoreboard() {
+  const wrap = document.getElementById('scoreboard-content');
+  if (!state.started || state.schools.length === 0) {
+    wrap.innerHTML = '<div class="empty-state">No scores yet. Complete at least one round.</div>';
+    return;
+  }
+
+  const sorted = [...state.schools].sort((a, b) => (state.scores[b.id] || 0) - (state.scores[a.id] || 0));
+  const medals = ['🥇', '🥈', '🥉'];
+  const completedRounds = [...new Set(state.rounds.map(r => r.round))].length;
+  const foolPts = calcFoolPoints();
+
+  // Most deceptive school (highest fool points, must have >0)
+  const mostDeceptive = [...state.schools]
+    .filter(s => (foolPts[s.id] || 0) > 0)
+    .sort((a, b) => (foolPts[b.id] || 0) - (foolPts[a.id] || 0))[0];
+
+  wrap.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin:2rem 0 1.2rem;">
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;font-style:italic;color:var(--gold);">${state.eventName}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.15em;opacity:0.45;margin-top:0.2rem;text-transform:uppercase;">
+          ${completedRounds} of ${state.totalRounds} rounds complete · ${state.schools.length} schools
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="exportScores()">Export CSV</button>
+    </div>
+
+    ${mostDeceptive ? `
+    <div style="
+      background: rgba(201,152,42,0.08);
+      border: 1px solid rgba(201,152,42,0.35);
+      border-radius: 6px;
+      padding: 1rem 1.4rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    ">
+      <div style="font-size: 1.8rem;">🎭</div>
+      <div style="flex:1;">
+        <div style="font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);opacity:0.8;margin-bottom:0.2rem;">Most Deceptive</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;">${mostDeceptive.name}</div>
+        <div style="font-family:'Crimson Text',serif;font-style:italic;font-size:0.88rem;opacity:0.5;margin-top:0.1rem;">fooled the most participants</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--gold-light);">+${foolPts[mostDeceptive.id]}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;opacity:0.45;">fool points</div>
+      </div>
+    </div>` : ''}
+
+    <div class="scoreboard-wrap">
+      ${sorted.map((school, i) => {
+        const score  = state.scores[school.id] || 0;
+        const fpts   = foolPts[school.id] || 0;
+        const rank   = i + 1;
+        const medal  = medals[i] || '';
+        const breakdown = state.rounds
+          .filter(r => r.roundPts[school.id] !== undefined)
+          .sort((a, b) => a.round - b.round)
+          .map(r => {
+            const p = r.roundPts[school.id];
+            return `R${r.round}: ${p >= 0 ? '+' : ''}${p}`;
+          }).join(' · ');
+
+        return `
+        <div class="rank-row rank-${rank <= 3 ? rank : 'other'}">
+          <div class="rank-num ${rank > 3 ? 'rank-num-other' : ''}">${medal || rank}</div>
+          <div class="rank-school">
+            <div class="rank-school-name">${school.name}</div>
+            <div class="rank-school-meta">${breakdown || 'No rounds yet'}</div>
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:1.5rem;">
+            ${fpts > 0 ? `<div style="text-align:right;">
+              <div style="font-family:'DM Mono',monospace;font-size:1rem;color:var(--gold-light);">+${fpts}</div>
+              <div style="font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;opacity:0.4;">🎭 fool pts</div>
+            </div>` : ''}
+            <div>
+              <div class="rank-score">${score}</div>
+              <div class="score-label">points</div>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    ${state.rounds.length > 0 ? `
+    <div class="round-history">
+      <h3>Round-by-Round Breakdown</h3>
+      <div class="history-grid">
+        ${[...new Set(state.rounds.map(r => r.round))].sort().map(rNum => {
+          const roundData = state.rounds.filter(r => r.round === rNum);
+          // Show pts scheme used for this round
+          const ptsUsed = roundData[0]?.pts;
+          const allPts = {};
+          roundData.forEach(rd => Object.entries(rd.roundPts).forEach(([id, p]) => { allPts[id] = (allPts[id] || 0) + p; }));
+          const sortedSchools = Object.entries(allPts).sort((a, b) => b[1] - a[1]);
+          return `
+          <div class="history-card">
+            <div class="history-card-title">Round ${rNum}${ptsUsed ? ` · +${ptsUsed.correct}/${ptsUsed.fooled}/${ptsUsed.wrong}` : ''}</div>
+            ${sortedSchools.map(([id, p]) => {
+              const school = state.schools.find(s => s.id === id);
+              return `<div class="history-item">
+                <span>${school?.name || id}</span>
+                <span class="${p > 0 ? 'pts-pos' : p < 0 ? 'pts-neg' : 'pts-zero'}">${p >= 0 ? '+' : ''}${p}</span>
+              </div>`;
+            }).join('')}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>` : ''}
+  `;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// EXPORT
+// ─────────────────────────────────────────────────────────────────────────────
+function exportScores() {
+  const sorted = [...state.schools].sort((a, b) => (state.scores[b.id] || 0) - (state.scores[a.id] || 0));
+  const rounds = [...new Set(state.rounds.map(r => r.round))].sort();
+  const header = ['Rank', 'School', ...rounds.map(r => `Round ${r}`), 'Total'].join(',');
+  const rows = sorted.map((school, i) => {
+    const rndPts = rounds.map(rNum =>
+      state.rounds.filter(r => r.round === rNum).reduce((s, r) => s + (r.roundPts[school.id] || 0), 0)
+    );
+    return [i+1, `"${school.name}"`, ...rndPts, state.scores[school.id] || 0].join(',');
+  });
+  const csv = [header, ...rows].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv,' + encodeURIComponent(csv);
+  a.download = 'ex-libris-scores.csv';
+  a.click();
+  toast('Scores exported as CSV!');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────────────────────────────────────
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────────────────────
+initDefaultSchools();
+</script>
+</body>
+</html>
