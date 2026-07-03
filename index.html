@@ -3,856 +3,744 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ex Libris — Score Tracker</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>Ex Libris — Scorekeeper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,600&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --ink: #1a1208;
-    --parchment: #f5edd8;
-    --parchment-dark: #e8d9b8;
-    --gold: #c9982a;
-    --gold-light: #f0c84e;
-    --crimson: #8b1a1a;
-    --shadow: rgba(26,18,8,0.18);
+  :root{
+    --navy:#10192b;
+    --navy-deep:#0a1120;
+    --gold:#c8a24c;
+    --gold-bright:#e0c07a;
+    --parchment:#efe6d3;
+    --parchment-dim:#e3d7bc;
+    --ink:#211a10;
+    --ink-soft:#4a4030;
+    --crimson:#8c2c34;
+    --crimson-bright:#b0424b;
+    --forest:#33513f;
+    --rule: rgba(200,162,76,0.35);
+    --shadow: 0 18px 40px rgba(0,0,0,0.45);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at top, #17233b 0%, var(--navy) 45%, var(--navy-deep) 100%);
+    color:var(--parchment);
+    font-family:'Crimson Text', serif;
+    min-height:100vh;
+    padding:40px 20px 80px;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+
+  /* ---------- header ---------- */
+  header{text-align:center;margin-bottom:38px;position:relative;}
+  .seal{
+    width:64px;height:64px;margin:0 auto 14px;
+    border:2px solid var(--gold);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+    background:radial-gradient(circle at 35% 30%, #1c2942, var(--navy-deep));
+  }
+  .seal::before, .seal::after{
+    content:'';position:absolute;inset:6px;border:1px solid var(--gold);border-radius:50%;opacity:0.5;
+  }
+  .seal svg{width:26px;height:26px;fill:var(--gold);}
+  h1{
+    font-family:'Playfair Display', serif;
+    font-weight:900;
+    font-style:italic;
+    font-size:clamp(2.4rem,6vw,3.4rem);
+    letter-spacing:0.02em;
+    margin:0;
+    color:var(--parchment);
+    text-shadow:0 2px 24px rgba(200,162,76,0.25);
+  }
+  .tagline{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:0.32em;
+    text-transform:uppercase;
+    font-size:0.68rem;
+    color:var(--gold);
+    margin-top:10px;
+  }
+  .subtitle{
+    font-family:'Crimson Text', serif;
+    font-style:italic;
+    color:#9aa4bd;
+    font-size:0.95rem;
+    margin-top:6px;
   }
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  /* ---------- card / ledger ---------- */
+  .ledger{
+    background:linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dim) 100%);
+    color:var(--ink);
+    border-radius:6px;
+    box-shadow:var(--shadow);
+    padding:30px 32px;
+    margin-bottom:26px;
+    position:relative;
+    border:1px solid rgba(0,0,0,0.08);
+  }
+  .ledger::before{
+    content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;
+    background:repeating-linear-gradient(180deg, var(--crimson) 0 6px, transparent 6px 12px);
+    opacity:0.55;
+  }
+  .ledger-title{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size:1.35rem;
+    margin:0 0 4px 0;
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  .ledger-title .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.65rem;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    font-weight:500;
+  }
+  .ledger-sub{font-size:0.92rem;color:var(--ink-soft);margin-bottom:18px;font-style:italic;}
+  hr.rule{border:none;border-top:1px solid var(--rule);margin:18px 0;}
 
-  body {
-    font-family: 'Crimson Text', serif;
-    background: var(--ink);
-    color: var(--parchment);
-    min-height: 100vh;
-    overflow-x: hidden;
+  /* ---------- form elements ---------- */
+  label{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  input[type=text], input[type=number], select{
+    width:100%;
+    font-family:'Crimson Text', serif;
+    font-size:1rem;
+    padding:10px 12px;
+    border:1px solid rgba(33,26,16,0.25);
+    border-radius:3px;
+    background:#fbf7ec;
+    color:var(--ink);
+  }
+  select{cursor:pointer;}
+  input:focus, select:focus{outline:2px solid var(--gold);outline-offset:1px;}
+  .field{margin-bottom:16px;}
+  .grid{display:grid;gap:14px;}
+  .grid-2{grid-template-columns:1fr 1fr;}
+  @media(max-width:560px){.grid-2{grid-template-columns:1fr;}}
+
+  button{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    font-size:0.75rem;
+    font-weight:600;
+    padding:12px 22px;
+    border-radius:3px;
+    border:1px solid var(--gold);
+    background:var(--navy);
+    color:var(--gold-bright);
+    cursor:pointer;
+    transition:transform 0.12s ease, background 0.15s ease;
+  }
+  button:hover{background:#1c2942;transform:translateY(-1px);}
+  button:active{transform:translateY(0);}
+  button.primary{
+    background:var(--gold);
+    color:var(--navy-deep);
+    border-color:var(--gold);
+  }
+  button.primary:hover{background:var(--gold-bright);}
+  button.ghost{
+    background:transparent;border:1px solid rgba(33,26,16,0.3);color:var(--ink-soft);
+  }
+  button.ghost:hover{background:rgba(33,26,16,0.06);}
+  button.danger{border-color:var(--crimson);color:var(--crimson);background:transparent;}
+  button.danger:hover{background:rgba(140,44,52,0.08);}
+  button:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;}
+
+  /* ---------- school name inputs ---------- */
+  .school-row{display:flex;gap:10px;align-items:center;margin-bottom:10px;}
+  .school-row .num{
+    font-family:'IBM Plex Mono', monospace;color:var(--gold);
+    background:var(--navy);width:30px;height:30px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.78rem;
   }
 
-  body::before {
-    content: '';
-    position: fixed; inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E");
-    pointer-events: none; z-index: 0;
+  /* ---------- leaderboard table ---------- */
+  table{width:100%;border-collapse:collapse;}
+  th{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.65rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    text-align:left;
+    padding:8px 10px;
+    border-bottom:1.5px solid var(--ink);
+  }
+  td{padding:11px 10px;border-bottom:1px solid rgba(33,26,16,0.12);font-size:1rem;}
+  tr:last-child td{border-bottom:none;}
+  .rank{
+    font-family:'Playfair Display', serif;font-weight:900;font-style:italic;
+    font-size:1.15rem;color:var(--crimson);width:36px;
+  }
+  .rank.gold{color:var(--gold);text-shadow:0 0 8px rgba(200,162,76,0.4);}
+  .school-name{font-weight:600;}
+  .score-total{
+    font-family:'IBM Plex Mono', monospace;font-weight:600;font-size:1.05rem;text-align:right;
+  }
+  .fool-pts{font-family:'IBM Plex Mono', monospace;color:var(--ink-soft);font-size:0.85rem;text-align:right;}
+
+  /* ---------- round assignment / guess tables ---------- */
+  .assign-row, .guess-row{
+    display:grid;grid-template-columns:60px 1fr;gap:12px;align-items:center;margin-bottom:10px;
+  }
+  .guess-row{grid-template-columns:1fr 1fr;}
+  .extract-tag{
+    font-family:'IBM Plex Mono', monospace;font-size:0.8rem;color:var(--navy);
+    background:var(--gold);border-radius:3px;padding:6px 0;text-align:center;font-weight:600;
   }
 
-  .app { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  /* ---------- verdict / result stamp ---------- */
+  .stamp-banner{
+    text-align:center;padding:14px;margin-bottom:16px;border-radius:4px;
+    font-family:'IBM Plex Mono', monospace;letter-spacing:0.15em;text-transform:uppercase;font-size:0.8rem;
+    border:2px dashed var(--forest); color:var(--forest);
+  }
+  .result-row{display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px solid rgba(33,26,16,0.1);}
+  .result-row:last-child{border-bottom:none;}
+  .pill{
+    font-family:'IBM Plex Mono', monospace;font-size:0.72rem;padding:3px 9px;border-radius:20px;font-weight:600;
+  }
+  .pill.correct{background:rgba(51,81,63,0.15);color:var(--forest);}
+  .pill.wrong{background:rgba(140,44,52,0.12);color:var(--crimson);}
+  .pill.fooled{background:rgba(200,162,76,0.2);color:#8a6b1f;margin-left:6px;}
 
-  /* ── Header ── */
-  header { text-align: center; padding: 3rem 0 2rem; }
-  header::after { content: '— ✦ —'; display: block; color: var(--gold); font-size: 1.2rem; letter-spacing: 0.5em; margin-top: 1rem; opacity: 0.8; }
-  .title-eyebrow { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); opacity: 0.85; margin-bottom: 0.75rem; }
-  h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 6vw, 4.5rem); font-weight: 900; font-style: italic; line-height: 1.05; background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 50%, #a07020 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: -0.01em; }
-  .subtitle { font-family: 'Crimson Text', serif; font-style: italic; font-size: 1.15rem; color: var(--parchment); opacity: 0.6; margin-top: 0.5rem; }
+  /* ---------- history ---------- */
+  details{margin-bottom:10px;}
+  summary{
+    cursor:pointer;font-family:'IBM Plex Mono', monospace;font-size:0.8rem;letter-spacing:0.05em;
+    color:var(--ink-soft);padding:6px 0;
+  }
+  summary::marker{color:var(--gold);}
 
-  /* ── Rules bar ── */
-  .rules-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
-  .rule-pill { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.08em; padding: 0.28rem 0.75rem; border-radius: 20px; background: rgba(245,237,216,0.07); border: 1px solid rgba(245,237,216,0.12); white-space: nowrap; }
-  .rule-pill.green { border-color: rgba(100,200,100,0.3); color: #90e090; background: rgba(100,200,100,0.07); }
-  .rule-pill.red   { border-color: rgba(220,100,100,0.3); color: #e09090; background: rgba(220,100,100,0.07); }
-  .rule-pill.blue  { border-color: rgba(100,150,220,0.3); color: #90b0e8; background: rgba(100,150,220,0.07); }
+  .error{
+    color:var(--crimson);font-family:'IBM Plex Mono', monospace;font-size:0.78rem;
+    margin-top:8px;padding:8px 10px;background:rgba(140,44,52,0.08);border-left:3px solid var(--crimson);
+    display:none;
+  }
+  .error.show{display:block;}
 
-  /* ── Tabs ── */
-  .tabs { display: flex; gap: 0; margin: 2rem 0 0; border-bottom: 2px solid rgba(201,152,42,0.3); }
-  .tab-btn { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.03em; padding: 0.7rem 1.6rem; background: none; border: none; color: var(--parchment); opacity: 0.45; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; }
-  .tab-btn:hover { opacity: 0.75; }
-  .tab-btn.active { opacity: 1; color: var(--gold); border-bottom-color: var(--gold); }
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
+  .muted{color:var(--ink-soft);font-size:0.88rem;}
+  .center{text-align:center;}
+  .round-badge{
+    font-family:'IBM Plex Mono', monospace;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;
+    color:var(--navy);background:var(--gold);padding:4px 12px;border-radius:20px;display:inline-block;
+  }
+  .editing-badge{
+    font-family:'IBM Plex Mono', monospace;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;
+    color:#fff;background:var(--crimson);padding:4px 12px;border-radius:20px;display:inline-block;
+  }
 
-  /* ── Setup grid ── */
-  .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
-  @media (max-width: 640px) { .setup-grid { grid-template-columns: 1fr; } }
-  .setup-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; }
-  @media (max-width: 860px) { .setup-grid-3 { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 540px) { .setup-grid-3 { grid-template-columns: 1fr; } }
-
-  /* ── Card ── */
-  .card { background: rgba(245,237,216,0.055); border: 1px solid rgba(201,152,42,0.2); border-radius: 6px; padding: 1.6rem; backdrop-filter: blur(4px); }
-  .card h2 { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--gold); margin-bottom: 1.1rem; letter-spacing: 0.02em; }
-
-  /* ── Form ── */
-  label { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--parchment); opacity: 0.65; display: block; margin-bottom: 0.35rem; margin-top: 0.9rem; }
-  label:first-of-type { margin-top: 0; }
-  input[type="text"], input[type="number"], select { width: 100%; padding: 0.55rem 0.85rem; background: rgba(245,237,216,0.08); border: 1px solid rgba(201,152,42,0.25); border-radius: 4px; color: var(--parchment); font-family: 'Crimson Text', serif; font-size: 1rem; outline: none; transition: border-color 0.2s; }
-  input:focus, select:focus { border-color: var(--gold); background: rgba(245,237,216,0.12); }
-  select option { background: #2a1f0e; color: var(--parchment); }
-
-  /* ── Points config ── */
-  .points-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
-  @media (max-width: 500px) { .points-grid { grid-template-columns: 1fr; } }
-  .points-item { }
-  .points-item label { margin-top: 0; }
-  .points-preview { margin-top: 1.2rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .pts-tag { font-family: 'DM Mono', monospace; font-size: 0.72rem; padding: 0.25rem 0.7rem; border-radius: 20px; }
-  .pts-tag.pos { background: rgba(100,200,100,0.1); border: 1px solid rgba(100,200,100,0.3); color: #90e090; }
-  .pts-tag.neg { background: rgba(220,100,100,0.1); border: 1px solid rgba(220,100,100,0.3); color: #e09090; }
-
-  /* ── School list ── */
-  .school-list { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.5rem; }
-  .school-row { display: flex; gap: 0.5rem; align-items: center; }
-  .school-row input { flex: 1; }
-  .school-num { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--gold); opacity: 0.7; min-width: 1.4rem; text-align: right; }
-
-  /* ── Buttons ── */
-  .btn { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.04em; padding: 0.65rem 1.5rem; border-radius: 4px; border: none; cursor: pointer; transition: all 0.18s; }
-  .btn-gold { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: var(--ink); }
-  .btn-gold:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(201,152,42,0.3); }
-  .btn-sm { font-size: 0.75rem; padding: 0.35rem 0.8rem; }
-  .btn-ghost { background: transparent; border: 1px solid rgba(201,152,42,0.3); color: var(--parchment); opacity: 0.7; }
-  .btn-ghost:hover { opacity: 1; border-color: var(--gold); }
-  .btn-danger { background: rgba(139,26,26,0.25); border: 1px solid rgba(139,26,26,0.4); color: #e08080; }
-  .btn-danger:hover { background: rgba(139,26,26,0.45); }
-  .action-row { display: flex; gap: 0.75rem; margin-top: 1.4rem; flex-wrap: wrap; align-items: center; }
-
-  /* ── Round entry ── */
-  .round-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin: 2rem 0 1.5rem; }
-  .round-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-style: italic; color: var(--gold); }
-  .round-badge { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; background: rgba(201,152,42,0.15); border: 1px solid rgba(201,152,42,0.3); color: var(--gold); padding: 0.3rem 0.8rem; border-radius: 20px; }
-  .entry-table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.98rem; }
-  thead tr { border-bottom: 2px solid rgba(201,152,42,0.3); }
-  th { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); opacity: 0.75; padding: 0.6rem 0.75rem; text-align: left; white-space: nowrap; }
-  td { padding: 0.55rem 0.75rem; border-bottom: 1px solid rgba(245,237,216,0.07); vertical-align: middle; }
-  tr:last-child td { border-bottom: none; }
-  tbody tr:hover { background: rgba(245,237,216,0.04); }
-  .school-name-cell { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1rem; }
-  .pts-pos { color: #7dc97d; }
-  .pts-neg { color: #e07070; }
-  .pts-zero { color: var(--parchment); opacity: 0.35; }
-
-  .guess-select { width: auto; min-width: 80px; text-align: center; padding: 0.35rem 0.4rem; }
-
-  .fooled-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; padding: 0.25rem 0.6rem; border-radius: 20px; font-family: 'DM Mono', monospace; font-size: 0.85rem; font-weight: 500; transition: all 0.2s; }
-  .fooled-none { background: rgba(245,237,216,0.05); border: 1px solid rgba(245,237,216,0.1); color: var(--parchment); opacity: 0.3; }
-  .fooled-some { background: rgba(201,152,42,0.18); border: 1px solid rgba(201,152,42,0.5); color: var(--gold-light); box-shadow: 0 0 8px rgba(201,152,42,0.2); }
-
-  .round-pts-preview { font-family: 'DM Mono', monospace; font-size: 1rem; font-weight: 500; min-width: 2.5rem; text-align: right; }
-
-  /* ── Scoreboard ── */
-  .scoreboard-wrap { margin-top: 2rem; }
-  .rank-row { display: flex; align-items: center; gap: 1.2rem; padding: 1rem 1.4rem; border-radius: 6px; margin-bottom: 0.6rem; background: rgba(245,237,216,0.045); border: 1px solid rgba(201,152,42,0.12); transition: transform 0.15s; }
-  .rank-row:hover { transform: translateX(4px); }
-  .rank-row.rank-1 { background: rgba(201,152,42,0.13); border-color: rgba(201,152,42,0.45); }
-  .rank-row.rank-2 { background: rgba(180,180,190,0.09); border-color: rgba(180,180,190,0.28); }
-  .rank-row.rank-3 { background: rgba(176,120,70,0.09); border-color: rgba(176,120,70,0.28); }
-  .rank-num { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 900; font-style: italic; min-width: 2.2rem; text-align: center; }
-  .rank-1 .rank-num { color: var(--gold-light); }
-  .rank-2 .rank-num { color: #c8c8d4; }
-  .rank-3 .rank-num { color: #c07840; }
-  .rank-num-other { color: var(--parchment); opacity: 0.35; font-size: 1.2rem; }
-  .rank-school { flex: 1; }
-  .rank-school-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; }
-  .rank-school-meta { font-family: 'Crimson Text', serif; font-style: italic; font-size: 0.88rem; opacity: 0.5; margin-top: 0.1rem; }
-  .rank-score { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; text-align: right; }
-  .rank-1 .rank-score { color: var(--gold-light); }
-  .score-label { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.45; text-align: right; }
-
-  .round-history { margin-top: 2.5rem; }
-  .round-history h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--gold); margin-bottom: 1rem; opacity: 0.85; }
-  .history-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.8rem; }
-  .history-card { background: rgba(245,237,216,0.04); border: 1px solid rgba(201,152,42,0.15); border-radius: 5px; padding: 0.9rem 1rem; }
-  .history-card-title { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); opacity: 0.65; margin-bottom: 0.5rem; }
-  .history-item { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 0.15rem 0; }
-  .history-item span:last-child { font-family: 'DM Mono', monospace; }
-
-  /* ── Misc ── */
-  .divider { height: 1px; background: rgba(201,152,42,0.15); margin: 1.5rem 0; }
-  .classroom-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
-  .cls-btn { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.4rem 1rem; border-radius: 4px; border: 1px solid rgba(201,152,42,0.25); background: transparent; color: var(--parchment); opacity: 0.5; cursor: pointer; transition: all 0.15s; }
-  .cls-btn:hover { opacity: 0.8; }
-  .cls-btn.active { opacity: 1; border-color: var(--gold); color: var(--gold); background: rgba(201,152,42,0.1); }
-  .info-banner { background: rgba(74,44,110,0.2); border: 1px solid rgba(74,44,110,0.5); border-radius: 5px; padding: 0.75rem 1rem; font-style: italic; font-size: 0.92rem; opacity: 0.85; margin-bottom: 1rem; }
-  .empty-state { text-align: center; padding: 4rem 2rem; opacity: 0.4; font-style: italic; font-size: 1.1rem; }
-  .toast { position: fixed; bottom: 2rem; right: 2rem; background: rgba(30,20,10,0.95); border: 1px solid var(--gold); color: var(--parchment); padding: 0.75rem 1.4rem; border-radius: 6px; font-family: 'Crimson Text', serif; font-size: 1rem; box-shadow: 0 8px 32px rgba(0,0,0,0.4); transform: translateY(8px); opacity: 0; transition: all 0.3s; z-index: 999; pointer-events: none; }
-  .toast.show { opacity: 1; transform: translateY(0); }
+  footer{text-align:center;margin-top:40px;color:#5f6a86;font-family:'IBM Plex Mono', monospace;font-size:0.68rem;letter-spacing:0.08em;}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="wrap">
 
   <header>
-    <div class="title-eyebrow">Inter-School Literary Event</div>
+    <div class="seal">
+      <svg viewBox="0 0 24 24"><path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-4zm0 2.2 6 3v4.8c0 3.9-2.5 6.8-6 8-3.5-1.2-6-4.1-6-8V7.2l6-3zM9 11l2 2 4-4"/></svg>
+    </div>
     <h1>Ex Libris</h1>
-    <div class="subtitle">Score Tabulation System</div>
+    <div class="tagline">Read between the lines</div>
+    <div class="subtitle">A Literary Deception Game — Live Scorekeeper</div>
   </header>
 
-  <div class="rules-bar" id="rulesBar">
-    <!-- populated by renderRulesBar() -->
-  </div>
+  <div id="app"></div>
 
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('setup', this)">⚙ Setup</button>
-    <button class="tab-btn" onclick="switchTab('round', this)">✍ Round Entry</button>
-    <button class="tab-btn" onclick="switchTab('scores', this)">🏆 Scoreboard</button>
-  </div>
-
-  <!-- SETUP TAB -->
-  <div class="tab-panel active" id="tab-setup">
-    <div class="setup-grid">
-
-      <!-- Event config -->
-      <div class="card">
-        <h2>Event Configuration</h2>
-        <label>Event Name</label>
-        <input type="text" id="eventName" value="Ex Libris" placeholder="Event name">
-        <label>Total Rounds</label>
-        <input type="number" id="totalRounds" value="4" min="1" max="8">
-        <label>Schools per Classroom</label>
-        <input type="number" id="schoolsPerClass" value="6" min="2" max="12">
-        <label>Participants per School</label>
-        <input type="number" id="participantsPerSchool" value="2" min="1" max="4">
-        <div class="action-row">
-          <button class="btn btn-gold" onclick="applyConfig()">Apply Configuration</button>
-        </div>
-      </div>
-
-      <!-- Schools -->
-      <div class="card">
-        <h2>Schools <span id="school-count-label" style="font-size:0.8rem;opacity:0.5;font-weight:400;">(0 / 12)</span></h2>
-        <div class="school-list" id="schoolList"></div>
-        <div class="action-row">
-          <button class="btn btn-ghost btn-sm" onclick="addSchool()">+ Add School</button>
-          <button class="btn btn-ghost btn-sm" onclick="clearSchools()">Clear All</button>
-        </div>
-        <div class="divider"></div>
-        <div class="action-row">
-          <button class="btn btn-gold" onclick="initGame()">▶ Start Event</button>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- Points configuration — full-width card below -->
-    <div class="card" style="margin-top:1.5rem;">
-      <h2>Points Configuration</h2>
-      <div class="points-grid">
-        <div class="points-item">
-          <label>✓ Correct Guess (pts)</label>
-          <input type="number" id="ptCorrect" value="20" min="0" max="999" oninput="updatePointsPreview()">
-        </div>
-        <div class="points-item">
-          <label>🎭 Per Person Fooled (pts)</label>
-          <input type="number" id="ptFooled" value="5" min="0" max="999" oninput="updatePointsPreview()">
-        </div>
-        <div class="points-item">
-          <label>✗ Wrong Guess (pts, enter negative)</label>
-          <input type="number" id="ptWrong" value="-5" min="-999" max="0" oninput="updatePointsPreview()">
-        </div>
-      </div>
-      <div class="points-preview" id="pointsPreview"></div>
-      <p style="font-family:'Crimson Text',serif;font-style:italic;font-size:0.85rem;opacity:0.45;margin-top:1rem;">
-        Changes take effect for any rounds saved after this point. Previously saved rounds are not recalculated.
-      </p>
-    </div>
-
-  </div>
-
-  <!-- ROUND ENTRY TAB -->
-  <div class="tab-panel" id="tab-round">
-    <div id="round-entry-content">
-      <div class="empty-state">Set up schools first, then start the event.</div>
-    </div>
-  </div>
-
-  <!-- SCORES TAB -->
-  <div class="tab-panel" id="tab-scores">
-    <div id="scoreboard-content">
-      <div class="empty-state">No scores yet. Complete at least one round.</div>
-    </div>
-  </div>
-
+  <footer>IMMACULATA 2026 · EX LIBRIS SCORING LEDGER</footer>
 </div>
 
-<div class="toast" id="toast"></div>
-
 <script>
-// ─────────────────────────────────────────────────────────────────────────────
-// STATE
-// ─────────────────────────────────────────────────────────────────────────────
+/* ============================================================
+   STATE
+   ============================================================ */
+const STORAGE_KEY = 'exlibris:state';
+const TOTAL_ROUNDS = 4;
+
 let state = {
-  eventName: 'Ex Libris',
-  totalRounds: 4,
-  schoolsPerClass: 6,
-  participantsPerSchool: 2,
-  // Scoring
-  ptCorrect: 20,   // points for correct guess
-  ptFooled: 5,     // points per person fooled
-  ptWrong: -5,     // points for wrong guess (negative)
-  // Game data
-  schools: [],
-  classrooms: [],
-  scores: {},
-  rounds: [],
-  currentRound: 1,
-  started: false,
+  schools: [],          // ["St. Xavier's", "..."]
+  rounds: []            // [{ assignment: {1:'School A', 2:'REAL', ...}, guesses:{'School A':2,...}, scores:{'School A':{guessPts,foolPts}} }]
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POINTS HELPERS
-// ─────────────────────────────────────────────────────────────────────────────
-function getPoints() {
-  return {
-    correct: state.ptCorrect,
-    fooled:  state.ptFooled,
-    wrong:   state.ptWrong,
+let draft = { assignment: {}, guesses: {} }; // working round being entered
+let view = 'loading';  // 'setup' | 'dashboard' | 'round-entry' | 'round-result'
+let lastRoundResult = null;
+let editingIndex = null; // index of round being edited, or null when recording a new round
+
+/* ============================================================
+   PERSISTENCE
+   ============================================================ */
+async function loadState(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      const parsed = JSON.parse(res.value);
+      if(parsed && Array.isArray(parsed.schools)) state = parsed;
+    }
+  }catch(e){ /* no saved state yet */ }
+  view = state.schools.length ? 'dashboard' : 'setup';
+  render();
+}
+
+async function saveState(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+  }catch(e){ console.error('Could not save progress', e); }
+}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function extractCount(){ return state.schools.length + 1; }
+
+function totals(){
+  const t = {};
+  state.schools.forEach(s => t[s] = { total:0, foolPts:0, correctGuesses:0 });
+  state.rounds.forEach(r => {
+    state.schools.forEach(s => {
+      const sc = r.scores[s];
+      if(!sc) return;
+      t[s].total += sc.guessPts + sc.foolPts;
+      t[s].foolPts += sc.foolPts;
+      if(sc.guessPts > 0) t[s].correctGuesses += 1;
+    });
+  });
+  return t;
+}
+
+function leaderboard(){
+  const t = totals();
+  return state.schools
+    .map(s => ({ name:s, total:t[s].total, foolPts:t[s].foolPts, correctGuesses:t[s].correctGuesses }))
+    .sort((a,b) => b.total - a.total || b.foolPts - a.foolPts);
+}
+
+function downloadCSV(){
+  const rounds = state.rounds;
+  const header = ['School'];
+  rounds.forEach((_, i) => {
+    header.push(`Round ${i+1} Guess`, `Round ${i+1} Result`, `Round ${i+1} Guess Pts`, `Round ${i+1} Fool Pts`, `Round ${i+1} Round Total`);
+  });
+  header.push('Total Fool Points', 'Times Guessed Genuine', 'Final Score');
+
+  const genuineRow = ['Genuine Extract #'];
+  rounds.forEach(r => {
+    const realNum = Object.entries(r.assignment).find(([,o]) => o==='REAL')?.[0];
+    genuineRow.push(realNum, '', '', '', '');
+  });
+  genuineRow.push('', '', '');
+
+  const t = totals();
+  const dataRows = state.schools.map(s => {
+    const row = [s];
+    rounds.forEach(r => {
+      const sc = r.scores[s];
+      const guess = r.guesses[s];
+      const roundTotal = sc.guessPts + sc.foolPts;
+      const result = sc.guessPts > 0 ? 'Correct' : 'Wrong';
+      row.push(guess, result, sc.guessPts, sc.foolPts, roundTotal);
+    });
+    row.push(t[s].foolPts, t[s].correctGuesses, t[s].total);
+    return row;
+  });
+
+  const csvEscape = (v) => {
+    const str = String(v ?? '');
+    return /[",\n]/.test(str) ? `"${str.replace(/"/g,'""')}"` : str;
   };
-}
+  const lines = [header, genuineRow, ...dataRows].map(r => r.map(csvEscape).join(','));
+  const csv = lines.join('\n');
 
-function updatePointsPreview() {
-  const correct = parseInt(document.getElementById('ptCorrect').value) || 0;
-  const fooled  = parseInt(document.getElementById('ptFooled').value)  || 0;
-  const wrong   = parseInt(document.getElementById('ptWrong').value)   || 0;
-  const el = document.getElementById('pointsPreview');
-  el.innerHTML = `
-    <span class="pts-tag pos">+${correct} correct guess</span>
-    <span class="pts-tag pos">+${fooled} per fool</span>
-    <span class="pts-tag neg">${wrong} wrong guess</span>
-  `;
-  renderRulesBar(correct, fooled, wrong);
-}
-
-function applyPoints() {
-  state.ptCorrect = parseInt(document.getElementById('ptCorrect').value) || 20;
-  state.ptFooled  = parseInt(document.getElementById('ptFooled').value)  || 5;
-  state.ptWrong   = parseInt(document.getElementById('ptWrong').value)   || -5;
-}
-
-function renderRulesBar(correct, fooled, wrong) {
-  correct = correct ?? state.ptCorrect;
-  fooled  = fooled  ?? state.ptFooled;
-  wrong   = wrong   ?? state.ptWrong;
-  document.getElementById('rulesBar').innerHTML = `
-    <span class="rule-pill green">+${correct} pts — Identify the real extract</span>
-    <span class="rule-pill green">+${fooled} pts — Fool another participant</span>
-    <span class="rule-pill red">${wrong} pts — Wrong guess</span>
-    <span class="rule-pill blue">4 Rounds · 12 Schools max · 6 per classroom</span>
-  `;
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// TABS
-// ─────────────────────────────────────────────────────────────────────────────
-function switchTab(name, btn) {
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + name).classList.add('active');
-  btn.classList.add('active');
-  if (name === 'scores') renderScoreboard();
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// SETUP
-// ─────────────────────────────────────────────────────────────────────────────
-function applyConfig() {
-  state.eventName           = document.getElementById('eventName').value.trim() || 'Ex Libris';
-  state.totalRounds         = parseInt(document.getElementById('totalRounds').value) || 4;
-  state.schoolsPerClass     = parseInt(document.getElementById('schoolsPerClass').value) || 6;
-  state.participantsPerSchool = parseInt(document.getElementById('participantsPerSchool').value) || 2;
-  applyPoints();
-  renderSchoolList();
-  renderRulesBar();
-  toast('Configuration applied.');
-}
-
-function renderSchoolList() {
-  const list = document.getElementById('schoolList');
-  while (state.schools.length < 1) addSchoolData();
-  list.innerHTML = state.schools.map((s, i) => `
-    <div class="school-row">
-      <span class="school-num">${i + 1}.</span>
-      <input type="text" value="${s.name}" placeholder="School name"
-             oninput="state.schools[${i}].name = this.value; updateSchoolCount()">
-      <button class="btn btn-danger btn-sm" onclick="removeSchool(${i})" title="Remove">✕</button>
-    </div>
-  `).join('');
-  updateSchoolCount();
-}
-
-function addSchoolData() {
-  if (state.schools.length >= 12) { toast('Maximum 12 schools allowed.'); return; }
-  state.schools.push({ id: 'school_' + Date.now() + '_' + Math.random(), name: '' });
-}
-function addSchool()      { addSchoolData(); renderSchoolList(); }
-function removeSchool(i)  { state.schools.splice(i, 1); renderSchoolList(); }
-function clearSchools()   { state.schools = []; renderSchoolList(); }
-function updateSchoolCount() {
-  document.getElementById('school-count-label').textContent = `(${state.schools.length} / 12)`;
-}
-
-function initDefaultSchools() {
-  state.schools = [];
-  for (let i = 0; i < 6; i++) state.schools.push({ id: 'school_' + i, name: '' });
-  renderSchoolList();
-  updatePointsPreview();
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// INIT GAME
-// ─────────────────────────────────────────────────────────────────────────────
-function initGame() {
-  applyPoints();
-  const named = state.schools.filter(s => s.name.trim());
-  if (named.length < 2) { toast('Please add at least 2 schools.'); return; }
-  state.schools = named;
-
-  state.classrooms = [];
-  const list = [...state.schools];
-  for (let i = 0; i < list.length; i += state.schoolsPerClass)
-    state.classrooms.push(list.slice(i, i + state.schoolsPerClass).map(s => s.id));
-
-  state.scores = {};
-  state.schools.forEach(s => { state.scores[s.id] = 0; });
-  state.rounds = [];
-  state.currentRound = 1;
-  state.started = true;
-
-  renderRoundEntry();
-  toast('Event started! ' + state.schools.length + ' schools registered.');
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// ROUND ENTRY
-// ─────────────────────────────────────────────────────────────────────────────
-let activeClassroom = 0;
-
-function renderRoundEntry() {
-  if (!state.started) return;
-  const wrap = document.getElementById('round-entry-content');
-
-  let classroomTabs = '';
-  if (state.classrooms.length > 1) {
-    classroomTabs = `<div class="classroom-tabs">${state.classrooms.map((c, i) =>
-      `<button class="cls-btn ${i === activeClassroom ? 'active' : ''}" onclick="setClassroom(${i})">Classroom ${i+1}</button>`
-    ).join('')}</div>`;
-  }
-
-  const classSchools = state.classrooms[activeClassroom]
-    .map(id => state.schools.find(s => s.id === id)).filter(Boolean);
-  const existing = state.rounds.find(r => r.round === state.currentRound && r.classroom === activeClassroom);
-  const totalParticipants = classSchools.length * state.participantsPerSchool;
-  const numParagraphs = totalParticipants + 1;
-
-  const paragraphOptions = Array.from({length: numParagraphs}, (_, i) =>
-    `<option value="${i+1}" ${existing?.realParagraph == i+1 ? 'selected' : ''}>${i+1}</option>`
-  ).join('');
-
-  const pts = getPoints();
-
-  wrap.innerHTML = `
-    <div class="round-header">
-      <div>
-        <div class="round-title">Round ${state.currentRound}</div>
-        <div style="font-family:'Crimson Text',serif;font-style:italic;opacity:0.5;font-size:0.9rem;margin-top:0.2rem;">${state.eventName}</div>
-      </div>
-      <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
-        <span class="round-badge">Round ${state.currentRound} of ${state.totalRounds}</span>
-        <span style="font-family:'DM Mono',monospace;font-size:0.68rem;opacity:0.5;padding:0.3rem 0.7rem;border:1px solid rgba(201,152,42,0.2);border-radius:4px;">
-          +${pts.correct} correct · +${pts.fooled}/fool · ${pts.wrong} wrong
-        </span>
-        ${state.currentRound > 1 ? `<button class="btn btn-ghost btn-sm" onclick="prevRound()">← Prev</button>` : ''}
-        ${state.currentRound < state.totalRounds
-          ? `<button class="btn btn-gold btn-sm" onclick="nextRound()">Next Round →</button>`
-          : `<button class="btn btn-gold btn-sm" onclick="finishEvent()">✓ Finish Event</button>`}
-      </div>
-    </div>
-
-    <div class="info-banner">
-      Classroom ${activeClassroom + 1}: ${classSchools.map(s => s.name).join(', ')} &nbsp;·&nbsp;
-      ${totalParticipants} participants writing &nbsp;·&nbsp; ${numParagraphs} paragraphs shown (incl. real extract)
-    </div>
-
-    ${classroomTabs}
-
-    <div class="card" style="margin-bottom:1rem;">
-      <h2>Real Paragraph Number</h2>
-      <label>Which paragraph number is the actual book extract?</label>
-      <select id="realParagraph" style="width:auto;min-width:120px;" onchange="updatePreview()">
-        <option value="">— Select —</option>
-        ${paragraphOptions}
-      </select>
-    </div>
-
-    <div class="entry-table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>School</th>
-            <th>Participant</th>
-            <th>Para #</th>
-            <th>Guessed Para #</th>
-            <th title="Auto-calculated from other participants' guesses">Fooled ✦ auto</th>
-            <th style="text-align:right;">Round Pts</th>
-          </tr>
-        </thead>
-        <tbody id="entry-tbody">
-          ${classSchools.map((school) =>
-            Array.from({length: state.participantsPerSchool}, (_, pi) => {
-              const key = `${school.id}_p${pi}`;
-              const ex = existing?.entries?.[key];
-              return `
-              <tr>
-                ${pi === 0 ? `<td class="school-name-cell" rowspan="${state.participantsPerSchool}" style="border-right:1px solid rgba(201,152,42,0.15);">${school.name}</td>` : ''}
-                <td style="font-style:italic;opacity:0.7;font-size:0.9rem;">P${pi+1}</td>
-                <td>
-                  <select class="guess-select" id="para_${key}" onchange="updatePreview()" title="Which paragraph did this participant write?">
-                    <option value="">—</option>
-                    ${Array.from({length: numParagraphs}, (_, i) =>
-                      `<option value="${i+1}" ${ex?.writtenPara == i+1 ? 'selected':''}>${i+1}</option>`
-                    ).join('')}
-                  </select>
-                </td>
-                <td>
-                  <select class="guess-select" id="guess_${key}" onchange="updatePreview()" title="What did this participant guess as the real one?">
-                    <option value="">—</option>
-                    ${Array.from({length: numParagraphs}, (_, i) =>
-                      `<option value="${i+1}" ${ex?.guessedPara == i+1 ? 'selected':''}>${i+1}</option>`
-                    ).join('')}
-                  </select>
-                </td>
-                <td>
-                  <span class="fooled-badge fooled-none" id="fooled_${key}">0</span>
-                </td>
-                <td class="round-pts-preview" id="preview_${key}">—</td>
-              </tr>`;
-            }).join('')
-          ).join('')}
-        </tbody>
-      </table>
-    </div>
-
-    <div class="action-row" style="margin-top:1.5rem;">
-      <button class="btn btn-gold" onclick="saveRound()">💾 Save Round ${state.currentRound}</button>
-      <span id="save-status" style="font-style:italic;opacity:0.5;font-size:0.9rem;"></span>
-    </div>
-  `;
-
-  updatePreview();
-}
-
-function setClassroom(i) { activeClassroom = i; renderRoundEntry(); }
-
-function updatePreview() {
-  if (!state.started) return;
-  const classSchools = state.classrooms[activeClassroom]
-    .map(id => state.schools.find(s => s.id === id)).filter(Boolean);
-  const realPara = parseInt(document.getElementById('realParagraph')?.value);
-  const pts = getPoints();
-
-  // Build full key list
-  const allKeys = [];
-  classSchools.forEach(school => {
-    for (let pi = 0; pi < state.participantsPerSchool; pi++)
-      allKeys.push({ key: `${school.id}_p${pi}` });
-  });
-
-  // Collect written & guessed paragraphs
-  const writtenMap = {}, guessedMap = {};
-  allKeys.forEach(({ key }) => {
-    writtenMap[key] = parseInt(document.getElementById(`para_${key}`)?.value);
-    guessedMap[key] = parseInt(document.getElementById(`guess_${key}`)?.value);
-  });
-
-  // Auto-calculate fooled counts
-  const fooledMap = {};
-  allKeys.forEach(({ key: wk }) => {
-    const wp = writtenMap[wk];
-    if (isNaN(wp)) { fooledMap[wk] = 0; return; }
-    let count = 0;
-    allKeys.forEach(({ key: gk }) => {
-      if (gk !== wk && guessedMap[gk] === wp) count++;
-    });
-    fooledMap[wk] = count;
-  });
-
-  // Update badges and previews
-  allKeys.forEach(({ key }) => {
-    const badge   = document.getElementById(`fooled_${key}`);
-    const preview = document.getElementById(`preview_${key}`);
-    const gp      = guessedMap[key];
-    const fooled  = fooledMap[key] || 0;
-
-    if (badge) {
-      badge.textContent = fooled;
-      badge.className   = 'fooled-badge ' + (fooled > 0 ? 'fooled-some' : 'fooled-none');
-    }
-
-    if (!preview) return;
-    let score = 0;
-    if (!isNaN(gp) && !isNaN(realPara)) score += (gp === realPara) ? pts.correct : pts.wrong;
-    score += fooled * pts.fooled;
-
-    if (isNaN(gp) && isNaN(realPara)) {
-      preview.textContent = '—';
-      preview.className   = 'round-pts-preview pts-zero';
-    } else {
-      preview.textContent = (score >= 0 ? '+' : '') + score;
-      preview.className   = 'round-pts-preview ' + (score > 0 ? 'pts-pos' : score < 0 ? 'pts-neg' : 'pts-zero');
-    }
-  });
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// SAVE ROUND
-// ─────────────────────────────────────────────────────────────────────────────
-function saveRound() {
-  if (!state.started) return;
-  const classSchools = state.classrooms[activeClassroom]
-    .map(id => state.schools.find(s => s.id === id)).filter(Boolean);
-  const realPara = parseInt(document.getElementById('realParagraph')?.value);
-  if (isNaN(realPara)) { toast('Please select the real paragraph number.'); return; }
-
-  const pts = getPoints();
-
-  // Snapshot points used for this round so old rounds aren't affected by future changes
-  const ptsSnapshot = { correct: pts.correct, fooled: pts.fooled, wrong: pts.wrong };
-
-  const allKeys = [];
-  classSchools.forEach(school => {
-    for (let pi = 0; pi < state.participantsPerSchool; pi++)
-      allKeys.push(`${school.id}_p${pi}`);
-  });
-
-  const writtenMap = {}, guessedMap = {};
-  let allFilled = true;
-  allKeys.forEach(key => {
-    writtenMap[key] = parseInt(document.getElementById(`para_${key}`)?.value);
-    guessedMap[key] = parseInt(document.getElementById(`guess_${key}`)?.value);
-    if (isNaN(guessedMap[key])) allFilled = false;
-  });
-  if (!allFilled) { toast('Please fill in all guesses before saving.'); return; }
-
-  // Auto-calculate fooled counts
-  const fooledMap = {};
-  allKeys.forEach(wk => {
-    const wp = writtenMap[wk];
-    if (isNaN(wp)) { fooledMap[wk] = 0; return; }
-    let count = 0;
-    allKeys.forEach(gk => { if (gk !== wk && guessedMap[gk] === wp) count++; });
-    fooledMap[wk] = count;
-  });
-
-  const entries = {};
-  allKeys.forEach(key => {
-    entries[key] = { writtenPara: writtenMap[key], guessedPara: guessedMap[key], fooledCount: fooledMap[key] || 0 };
-  });
-
-  // Calculate points per school using the snapshot
-  const roundPts = {};
-  classSchools.forEach(school => {
-    let total = 0;
-    for (let pi = 0; pi < state.participantsPerSchool; pi++) {
-      const key = `${school.id}_p${pi}`;
-      const { guessedPara, fooledCount } = entries[key];
-      total += (guessedPara === realPara) ? ptsSnapshot.correct : ptsSnapshot.wrong;
-      total += fooledCount * ptsSnapshot.fooled;
-    }
-    roundPts[school.id] = total;
-  });
-
-  state.rounds = state.rounds.filter(r => !(r.round === state.currentRound && r.classroom === activeClassroom));
-  state.rounds.push({ round: state.currentRound, classroom: activeClassroom, realParagraph: realPara, entries, roundPts, pts: ptsSnapshot });
-
-  recalcScores();
-  document.getElementById('save-status').textContent = 'Saved ✓';
-  toast(`Round ${state.currentRound} scores saved!`);
-}
-
-function recalcScores() {
-  state.schools.forEach(s => { state.scores[s.id] = 0; });
-  state.rounds.forEach(r => {
-    Object.entries(r.roundPts).forEach(([id, pts]) => {
-      if (state.scores[id] !== undefined) state.scores[id] += pts;
-    });
-  });
-}
-
-function nextRound() {
-  if (state.currentRound < state.totalRounds) { state.currentRound++; activeClassroom = 0; renderRoundEntry(); }
-}
-function prevRound() {
-  if (state.currentRound > 1) { state.currentRound--; activeClassroom = 0; renderRoundEntry(); }
-}
-function finishEvent() {
-  recalcScores();
-  renderScoreboard();
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-scores').classList.add('active');
-  document.querySelectorAll('.tab-btn')[2].classList.add('active');
-  toast('Event complete! Final scores calculated.');
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// SCOREBOARD
-// ─────────────────────────────────────────────────────────────────────────────
-function calcFoolPoints() {
-  // Returns { schoolId: totalFoolPts } across all saved rounds
-  const foolPts = {};
-  state.schools.forEach(s => { foolPts[s.id] = 0; });
-
-  state.rounds.forEach(r => {
-    const ptsPerFool = r.pts?.fooled ?? state.ptFooled;
-    // For each participant key in entries, add fooledCount * ptsPerFool to that school
-    Object.entries(r.entries || {}).forEach(([key, entry]) => {
-      // key format: "schoolId_pN" — extract schoolId
-      const schoolId = key.replace(/_p\d+$/, '');
-      if (foolPts[schoolId] !== undefined) {
-        foolPts[schoolId] += (entry.fooledCount || 0) * ptsPerFool;
-      }
-    });
-  });
-  return foolPts;
-}
-
-function renderScoreboard() {
-  const wrap = document.getElementById('scoreboard-content');
-  if (!state.started || state.schools.length === 0) {
-    wrap.innerHTML = '<div class="empty-state">No scores yet. Complete at least one round.</div>';
-    return;
-  }
-
-  const sorted = [...state.schools].sort((a, b) => (state.scores[b.id] || 0) - (state.scores[a.id] || 0));
-  const medals = ['🥇', '🥈', '🥉'];
-  const completedRounds = [...new Set(state.rounds.map(r => r.round))].length;
-  const foolPts = calcFoolPoints();
-
-  // Most deceptive school (highest fool points, must have >0)
-  const mostDeceptive = [...state.schools]
-    .filter(s => (foolPts[s.id] || 0) > 0)
-    .sort((a, b) => (foolPts[b.id] || 0) - (foolPts[a.id] || 0))[0];
-
-  wrap.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin:2rem 0 1.2rem;">
-      <div>
-        <div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;font-style:italic;color:var(--gold);">${state.eventName}</div>
-        <div style="font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.15em;opacity:0.45;margin-top:0.2rem;text-transform:uppercase;">
-          ${completedRounds} of ${state.totalRounds} rounds complete · ${state.schools.length} schools
-        </div>
-      </div>
-      <button class="btn btn-ghost btn-sm" onclick="exportScores()">Export CSV</button>
-    </div>
-
-    ${mostDeceptive ? `
-    <div style="
-      background: rgba(201,152,42,0.08);
-      border: 1px solid rgba(201,152,42,0.35);
-      border-radius: 6px;
-      padding: 1rem 1.4rem;
-      margin-bottom: 1.5rem;
-      display: flex;
-      align-items: center;
-      gap: 1.2rem;
-      flex-wrap: wrap;
-    ">
-      <div style="font-size: 1.8rem;">🎭</div>
-      <div style="flex:1;">
-        <div style="font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);opacity:0.8;margin-bottom:0.2rem;">Most Deceptive</div>
-        <div style="font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;">${mostDeceptive.name}</div>
-        <div style="font-family:'Crimson Text',serif;font-style:italic;font-size:0.88rem;opacity:0.5;margin-top:0.1rem;">fooled the most participants</div>
-      </div>
-      <div style="text-align:right;">
-        <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--gold-light);">+${foolPts[mostDeceptive.id]}</div>
-        <div style="font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;opacity:0.45;">fool points</div>
-      </div>
-    </div>` : ''}
-
-    <div class="scoreboard-wrap">
-      ${sorted.map((school, i) => {
-        const score  = state.scores[school.id] || 0;
-        const fpts   = foolPts[school.id] || 0;
-        const rank   = i + 1;
-        const medal  = medals[i] || '';
-        const breakdown = state.rounds
-          .filter(r => r.roundPts[school.id] !== undefined)
-          .sort((a, b) => a.round - b.round)
-          .map(r => {
-            const p = r.roundPts[school.id];
-            return `R${r.round}: ${p >= 0 ? '+' : ''}${p}`;
-          }).join(' · ');
-
-        return `
-        <div class="rank-row rank-${rank <= 3 ? rank : 'other'}">
-          <div class="rank-num ${rank > 3 ? 'rank-num-other' : ''}">${medal || rank}</div>
-          <div class="rank-school">
-            <div class="rank-school-name">${school.name}</div>
-            <div class="rank-school-meta">${breakdown || 'No rounds yet'}</div>
-          </div>
-          <div style="display:flex;align-items:flex-end;gap:1.5rem;">
-            ${fpts > 0 ? `<div style="text-align:right;">
-              <div style="font-family:'DM Mono',monospace;font-size:1rem;color:var(--gold-light);">+${fpts}</div>
-              <div style="font-family:'DM Mono',monospace;font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;opacity:0.4;">🎭 fool pts</div>
-            </div>` : ''}
-            <div>
-              <div class="rank-score">${score}</div>
-              <div class="score-label">points</div>
-            </div>
-          </div>
-        </div>`;
-      }).join('')}
-    </div>
-
-    ${state.rounds.length > 0 ? `
-    <div class="round-history">
-      <h3>Round-by-Round Breakdown</h3>
-      <div class="history-grid">
-        ${[...new Set(state.rounds.map(r => r.round))].sort().map(rNum => {
-          const roundData = state.rounds.filter(r => r.round === rNum);
-          // Show pts scheme used for this round
-          const ptsUsed = roundData[0]?.pts;
-          const allPts = {};
-          roundData.forEach(rd => Object.entries(rd.roundPts).forEach(([id, p]) => { allPts[id] = (allPts[id] || 0) + p; }));
-          const sortedSchools = Object.entries(allPts).sort((a, b) => b[1] - a[1]);
-          return `
-          <div class="history-card">
-            <div class="history-card-title">Round ${rNum}${ptsUsed ? ` · +${ptsUsed.correct}/${ptsUsed.fooled}/${ptsUsed.wrong}` : ''}</div>
-            ${sortedSchools.map(([id, p]) => {
-              const school = state.schools.find(s => s.id === id);
-              return `<div class="history-item">
-                <span>${school?.name || id}</span>
-                <span class="${p > 0 ? 'pts-pos' : p < 0 ? 'pts-neg' : 'pts-zero'}">${p >= 0 ? '+' : ''}${p}</span>
-              </div>`;
-            }).join('')}
-          </div>`;
-        }).join('')}
-      </div>
-    </div>` : ''}
-  `;
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// EXPORT
-// ─────────────────────────────────────────────────────────────────────────────
-function exportScores() {
-  const sorted = [...state.schools].sort((a, b) => (state.scores[b.id] || 0) - (state.scores[a.id] || 0));
-  const rounds = [...new Set(state.rounds.map(r => r.round))].sort();
-  const header = ['Rank', 'School', ...rounds.map(r => `Round ${r}`), 'Total'].join(',');
-  const rows = sorted.map((school, i) => {
-    const rndPts = rounds.map(rNum =>
-      state.rounds.filter(r => r.round === rNum).reduce((s, r) => s + (r.roundPts[school.id] || 0), 0)
-    );
-    return [i+1, `"${school.name}"`, ...rndPts, state.scores[school.id] || 0].join(',');
-  });
-  const csv = [header, ...rows].join('\n');
+  const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = 'data:text/csv,' + encodeURIComponent(csv);
+  a.href = url;
   a.download = 'ex-libris-scores.csv';
+  document.body.appendChild(a);
   a.click();
-  toast('Scores exported as CSV!');
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// TOAST
-// ─────────────────────────────────────────────────────────────────────────────
-function toast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(el._t);
-  el._t = setTimeout(() => el.classList.remove('show'), 2800);
+function computeRoundScores(assignment, guesses){
+  const scores = {};
+  state.schools.forEach(s => scores[s] = { guessPts:0, foolPts:0 });
+
+  let realNum = null;
+  Object.entries(assignment).forEach(([num, owner]) => { if(owner === 'REAL') realNum = Number(num); });
+
+  state.schools.forEach(s => {
+    const g = Number(guesses[s]);
+    scores[s].guessPts = (g === realNum) ? 20 : -5;
+  });
+
+  Object.entries(assignment).forEach(([num, owner]) => {
+    if(owner === 'REAL') return;
+    const n = Number(num);
+    let fooled = 0;
+    state.schools.forEach(s => { if(s !== owner && Number(guesses[s]) === n) fooled++; });
+    scores[owner].foolPts = fooled * 5;
+  });
+
+  return { scores, realNum };
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// INIT
-// ─────────────────────────────────────────────────────────────────────────────
-initDefaultSchools();
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function render(){
+  const app = document.getElementById('app');
+  if(view === 'loading'){ app.innerHTML = '<p class="muted center">Opening the ledger…</p>'; return; }
+  if(view === 'setup'){ app.innerHTML = renderSetup(); attachSetupHandlers(); return; }
+  if(view === 'dashboard'){ app.innerHTML = renderDashboard(); attachDashboardHandlers(); return; }
+  if(view === 'round-entry'){ app.innerHTML = renderRoundEntry(); attachRoundEntryHandlers(); return; }
+  if(view === 'round-result'){ app.innerHTML = renderRoundResult(); attachRoundResultHandlers(); return; }
+}
+
+/* ---------- SETUP ---------- */
+function renderSetup(){
+  const n = Number(document.getElementById('school-count')?.value) || (state._pendingCount || 4);
+  const names = state._pendingNames || [];
+  let rows = '';
+  for(let i=0;i<n;i++){
+    rows += `<div class="school-row">
+      <div class="num">${i+1}</div>
+      <input type="text" class="school-name-input" data-idx="${i}" placeholder="School name" value="${escapeHtml(names[i]||'')}">
+    </div>`;
+  }
+  return `
+    <div class="ledger">
+      <div class="ledger-title"><span>Open a New Ledger</span><span class="eyebrow">Setup</span></div>
+      <div class="ledger-sub">Every participating school submits one written extract. Together with one genuine extract from a real book, these form each round's line-up.</div>
+      <hr class="rule">
+      <div class="field">
+        <label>Number of schools</label>
+        <input type="number" id="school-count" min="2" max="30" value="${n}">
+      </div>
+      <div id="school-name-fields">${rows}</div>
+      <p class="muted">Round line-up will contain <strong>${n} school extracts + 1 genuine extract = ${n+1} total</strong>.</p>
+      <div class="error" id="setup-error"></div>
+      <div class="btn-row">
+        <button class="primary" id="begin-btn">Begin the Game</button>
+      </div>
+    </div>
+  `;
+}
+
+function attachSetupHandlers(){
+  const countInput = document.getElementById('school-count');
+  countInput.addEventListener('input', () => {
+    state._pendingNames = collectPendingNames();
+    state._pendingCount = Number(countInput.value) || 0;
+    render();
+    document.getElementById('school-count').focus();
+  });
+  document.getElementById('begin-btn').addEventListener('click', () => {
+    const names = collectPendingNames().map(n => n.trim()).filter(Boolean);
+    const n = Number(document.getElementById('school-count').value);
+    const err = document.getElementById('setup-error');
+    if(!n || n < 2){ err.textContent = 'Enter at least 2 schools.'; err.classList.add('show'); return; }
+    if(names.length !== n){ err.textContent = `Please name all ${n} schools.`; err.classList.add('show'); return; }
+    if(new Set(names.map(x=>x.toLowerCase())).size !== names.length){ err.textContent = 'School names must be unique.'; err.classList.add('show'); return; }
+    state.schools = names;
+    state.rounds = [];
+    delete state._pendingNames; delete state._pendingCount;
+    view = 'dashboard';
+    saveState();
+    render();
+  });
+}
+function collectPendingNames(){
+  return Array.from(document.querySelectorAll('.school-name-input')).map(el => el.value);
+}
+
+/* ---------- DASHBOARD ---------- */
+function renderDashboard(){
+  const board = leaderboard();
+  const roundsPlayed = state.rounds.length;
+  const gameOver = roundsPlayed >= TOTAL_ROUNDS;
+
+  const rows = board.map((row, i) => {
+    let rankClass = 'rank';
+    if(i===0 && row.total>0) rankClass += ' gold';
+    return `<tr>
+      <td class="${rankClass}">${i+1}</td>
+      <td class="school-name">${escapeHtml(row.name)}</td>
+      <td class="fool-pts">${row.correctGuesses}/${state.rounds.length}</td>
+      <td class="fool-pts">${row.foolPts}</td>
+      <td class="score-total">${row.total}</td>
+    </tr>`;
+  }).join('');
+
+  const history = state.rounds.map((r, idx) => {
+    const realNum = Object.entries(r.assignment).find(([,o]) => o==='REAL')?.[0];
+    const lines = state.schools.map(s => {
+      const sc = r.scores[s];
+      const pts = sc.guessPts + sc.foolPts;
+      return `<div class="result-row">
+        <span>${escapeHtml(s)}</span>
+        <span class="muted">guessed #${escapeHtml(String(r.guesses[s]))} · <span class="pill ${sc.guessPts>0?'correct':'wrong'}">${sc.guessPts>0?'+20':'−5'}</span>${sc.foolPts>0?` <span class="pill fooled">fooled ${sc.foolPts/5}</span>`:''} → ${pts>=0?'+':''}${pts}</span>
+      </div>`;
+    }).join('');
+    return `<details>
+      <summary>Round ${idx+1} — genuine extract was #${realNum}
+        <button class="ghost edit-round-btn" data-idx="${idx}" style="padding:3px 10px;font-size:0.62rem;margin-left:10px;">Edit</button>
+      </summary>
+      ${lines}
+    </details>`;
+  }).join('') || '<p class="muted">No rounds recorded yet.</p>';
+
+  return `
+    <div class="ledger">
+      <div class="ledger-title">
+        <span>${gameOver ? 'Final Standings' : 'Current Standings'}</span>
+        <span class="eyebrow">${state.schools.length} schools · ${extractCount()} extracts per round</span>
+      </div>
+      <div class="ledger-sub">${gameOver ? 'All four rounds are complete. Ties are broken by fool points.' : `Round ${roundsPlayed+1} of ${TOTAL_ROUNDS} is next.`}</div>
+      <hr class="rule">
+      <table>
+        <thead><tr><th>Rank</th><th>School</th><th style="text-align:right">Correct Guesses</th><th style="text-align:right">Fool Points</th><th style="text-align:right">Score</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="btn-row">
+        ${gameOver
+          ? `<span class="round-badge">Game Complete</span>`
+          : `<button class="primary" id="start-round-btn">Record Round ${roundsPlayed+1}</button>`
+        }
+        ${roundsPlayed>0 ? `<button class="danger" id="undo-round-btn">Undo Last Round</button>` : ''}
+        ${roundsPlayed>0 ? `<button class="ghost" id="export-csv-btn">Export CSV</button>` : ''}
+        <button class="ghost" id="edit-schools-btn">Edit Schools</button>
+      </div>
+    </div>
+
+    <div class="ledger">
+      <div class="ledger-title"><span>Round History</span><span class="eyebrow">Genuine extract revealed</span></div>
+      <hr class="rule">
+      ${history}
+    </div>
+  `;
+}
+
+function attachDashboardHandlers(){
+  document.getElementById('start-round-btn')?.addEventListener('click', () => {
+    draft = { assignment: {}, guesses: {} };
+    editingIndex = null;
+    view = 'round-entry';
+    render();
+  });
+  document.getElementById('undo-round-btn')?.addEventListener('click', () => {
+    if(confirm('Remove the most recently recorded round? This cannot be undone.')){
+      state.rounds.pop();
+      saveState();
+      render();
+    }
+  });
+  document.getElementById('export-csv-btn')?.addEventListener('click', () => {
+    downloadCSV();
+  });
+  document.querySelectorAll('.edit-round-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault(); // don't toggle the <details> open/closed
+      const idx = Number(btn.dataset.idx);
+      const round = state.rounds[idx];
+      draft = { assignment: { ...round.assignment }, guesses: { ...round.guesses } };
+      editingIndex = idx;
+      view = 'round-entry';
+      render();
+    });
+  });
+  document.getElementById('edit-schools-btn')?.addEventListener('click', () => {
+    if(state.rounds.length && !confirm('Editing schools will erase all recorded rounds. Continue?')) return;
+    state._pendingNames = state.schools.slice();
+    state._pendingCount = state.schools.length;
+    state.rounds = [];
+    view = 'setup';
+    render();
+  });
+}
+
+/* ---------- ROUND ENTRY ---------- */
+function renderRoundEntry(){
+  const n = extractCount();
+  const roundNumber = editingIndex !== null ? editingIndex + 1 : state.rounds.length + 1;
+  const ownerOptions = (selected) => {
+    let opts = `<option value="">— choose —</option>`;
+    state.schools.forEach(s => opts += `<option value="${escapeHtml(s)}" ${selected===s?'selected':''}>${escapeHtml(s)}</option>`);
+    opts += `<option value="REAL" ${selected==='REAL'?'selected':''}>Genuine Extract (Real Book)</option>`;
+    return opts;
+  };
+  const guessOptions = (selected) => {
+    let opts = `<option value="">— choose —</option>`;
+    for(let i=1;i<=n;i++) opts += `<option value="${i}" ${Number(selected)===i?'selected':''}>Extract #${i}</option>`;
+    return opts;
+  };
+
+  let assignRows = '';
+  for(let i=1;i<=n;i++){
+    assignRows += `<div class="assign-row">
+      <div class="extract-tag">#${i}</div>
+      <select class="assign-select" data-num="${i}">${ownerOptions(draft.assignment[i])}</select>
+    </div>`;
+  }
+
+  let guessRows = '';
+  state.schools.forEach(s => {
+    guessRows += `<div class="guess-row">
+      <div style="align-self:center;font-weight:600;">${escapeHtml(s)}</div>
+      <select class="guess-select" data-school="${escapeHtml(s)}">${guessOptions(draft.guesses[s])}</select>
+    </div>`;
+  });
+
+  const stepEyebrow = editingIndex !== null ? `<span class="editing-badge">Editing</span>` : `<span class="eyebrow">Step 1 of 2</span>`;
+  const stepEyebrow2 = editingIndex !== null ? `<span class="editing-badge">Editing</span>` : `<span class="eyebrow">Step 2 of 2</span>`;
+
+  return `
+    <div class="ledger">
+      <div class="ledger-title"><span>Round ${roundNumber} — Assign the Extracts</span>${stepEyebrow}</div>
+      <div class="ledger-sub">Tell the ledger which extract belongs to which school, and which one is the genuine passage — this stays hidden until the verdict is stamped.</div>
+      <hr class="rule">
+      ${assignRows}
+      <div class="error" id="assign-error"></div>
+    </div>
+
+    <div class="ledger">
+      <div class="ledger-title"><span>Round ${roundNumber} — Record the Guesses</span>${stepEyebrow2}</div>
+      <div class="ledger-sub">Which extract number did each school guess was the genuine one?</div>
+      <hr class="rule">
+      ${guessRows}
+      <div class="error" id="guess-error"></div>
+      <div class="btn-row">
+        <button class="primary" id="stamp-btn">Stamp the Verdict</button>
+        <button class="ghost" id="cancel-round-btn">Cancel</button>
+      </div>
+    </div>
+  `;
+}
+
+function attachRoundEntryHandlers(){
+  document.querySelectorAll('.assign-select').forEach(sel => {
+    sel.addEventListener('change', () => { draft.assignment[sel.dataset.num] = sel.value; });
+  });
+  document.querySelectorAll('.guess-select').forEach(sel => {
+    sel.addEventListener('change', () => { draft.guesses[sel.dataset.school] = sel.value; });
+  });
+  document.getElementById('cancel-round-btn').addEventListener('click', () => {
+    editingIndex = null;
+    view = 'dashboard'; render();
+  });
+  document.getElementById('stamp-btn').addEventListener('click', () => {
+    const n = extractCount();
+    const assignErr = document.getElementById('assign-error');
+    const guessErr = document.getElementById('guess-error');
+    assignErr.classList.remove('show'); guessErr.classList.remove('show');
+
+    const assignedNums = Object.keys(draft.assignment).filter(k => draft.assignment[k]);
+    if(assignedNums.length !== n){
+      assignErr.textContent = `Assign an owner to all ${n} extracts.`; assignErr.classList.add('show'); return;
+    }
+    const owners = assignedNums.map(k => draft.assignment[k]);
+    const realCount = owners.filter(o => o==='REAL').length;
+    if(realCount !== 1){
+      assignErr.textContent = 'Exactly one extract must be marked as the Genuine Extract.'; assignErr.classList.add('show'); return;
+    }
+    const schoolOwners = owners.filter(o => o!=='REAL');
+    if(new Set(schoolOwners).size !== state.schools.length){
+      assignErr.textContent = 'Each school must be assigned to exactly one extract.'; assignErr.classList.add('show'); return;
+    }
+
+    const missingGuess = state.schools.filter(s => !draft.guesses[s]);
+    if(missingGuess.length){
+      guessErr.textContent = `Missing guesses for: ${missingGuess.join(', ')}`; guessErr.classList.add('show'); return;
+    }
+
+    const assignment = {};
+    Object.entries(draft.assignment).forEach(([k,v]) => assignment[k]=v);
+    const { scores, realNum } = computeRoundScores(assignment, draft.guesses);
+
+    lastRoundResult = { assignment, guesses: {...draft.guesses}, scores, realNum };
+    view = 'round-result';
+    render();
+  });
+}
+
+/* ---------- ROUND RESULT ---------- */
+function renderRoundResult(){
+  const r = lastRoundResult;
+  const roundNumber = editingIndex !== null ? editingIndex + 1 : state.rounds.length + 1;
+  const rows = state.schools.map(s => {
+    const sc = r.scores[s];
+    const pts = sc.guessPts + sc.foolPts;
+    return `<div class="result-row">
+      <span><strong>${escapeHtml(s)}</strong> <span class="muted">guessed #${escapeHtml(String(r.guesses[s]))}</span></span>
+      <span>
+        <span class="pill ${sc.guessPts>0?'correct':'wrong'}">${sc.guessPts>0?'Correct +20':'Wrong −5'}</span>
+        ${sc.foolPts>0?`<span class="pill fooled">Fooled ${sc.foolPts/5} school${sc.foolPts/5>1?'s':''} +${sc.foolPts}</span>`:''}
+        <strong style="margin-left:10px;">${pts>=0?'+':''}${pts}</strong>
+      </span>
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="ledger">
+      <div class="stamp-banner">✦ Verdict Stamped — Genuine Extract Was #${r.realNum} ✦</div>
+      <div class="ledger-title"><span>Round ${roundNumber} Results</span>${editingIndex !== null ? `<span class="editing-badge">Editing</span>` : `<span class="eyebrow">Before saving</span>`}</div>
+      <hr class="rule">
+      ${rows}
+      <div class="btn-row">
+        <button class="primary" id="confirm-round-btn">${editingIndex !== null ? 'Update Ledger' : 'Save to Ledger'}</button>
+        <button class="ghost" id="edit-round-btn">Go Back &amp; Edit</button>
+      </div>
+    </div>
+  `;
+}
+
+function attachRoundResultHandlers(){
+  document.getElementById('confirm-round-btn').addEventListener('click', () => {
+    if(editingIndex !== null){
+      state.rounds[editingIndex] = lastRoundResult;
+    } else {
+      state.rounds.push(lastRoundResult);
+    }
+    lastRoundResult = null;
+    editingIndex = null;
+    view = 'dashboard';
+    saveState();
+    render();
+  });
+  document.getElementById('edit-round-btn').addEventListener('click', () => {
+    view = 'round-entry';
+    render();
+  });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+loadState();
 </script>
 </body>
 </html>
